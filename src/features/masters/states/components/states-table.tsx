@@ -7,10 +7,13 @@ interface StatesTableProps {
   page: number;
   pageSize: number;
   isUpdating: boolean;
+
   onStatusChange: (
     id: string,
     currentStatus: boolean,
   ) => void;
+
+  onAddDistrict: (stateId: string) => void;
 }
 
 const regionLabels: Record<StateRegion, string> = {
@@ -35,6 +38,7 @@ export function StatesTable({
   pageSize,
   isUpdating,
   onStatusChange,
+  onAddDistrict,
 }: StatesTableProps) {
   return (
     <div className="overflow-x-auto">
@@ -103,14 +107,13 @@ export function StatesTable({
               </td>
 
               <td className="px-3 py-4">
-                <button
-                  type="button"
-                  disabled
-                  title="District management will be implemented next"
-                  className="rounded-lg border border-[#168dcc] px-4 py-2 text-xs font-semibold text-[#0879bd] opacity-60"
-                >
-                  + District
-                </button>
+              <button
+  type="button"
+  onClick={() => onAddDistrict(state.id)}
+  className="rounded-lg border border-[#168dcc] px-4 py-2 text-xs font-semibold text-[#0879bd] hover:bg-blue-50"
+>
+  + District
+</button>
               </td>
             </tr>
           ))}

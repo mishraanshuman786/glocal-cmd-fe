@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -7,17 +8,24 @@ import { StateFilters } from "@/features/masters/states/components/state-filters
 import { StatesTable } from "@/features/masters/states/components/states-table";
 import { StatesPagination } from "@/features/masters/states/components/state-pagination";
 import { CreateStateModal } from "@/features/masters/states/components/create-state-modal";
-
+import { CreateDistrictModal } from "@/features/masters/districts/components/create-district-modal";
+import { useDistricts } from "@/features/masters/districts/hooks/use-districts";
 import { useCreateState } from "@/features/masters/states/hooks/use-create-state";
 import { useStateSummary } from "@/features/masters/states/hooks/use-state-summary";
 import { useStates } from "@/features/masters/states/hooks/use-states";
 import { useUpdateStateStatus } from "@/features/masters/states/hooks/use-update-state-status";
+import { useCreateDistrictsBulk } from "@/features/masters/districts/hooks/use-create-districts-bulk";
 
 import type {
   CreateStatePayload,
   StateRegion,
   GetStatesParams,
 } from "@/features/masters/states/types/state.types";
+
+
+import type {
+  CreateDistrictsBulkPayload,
+} from "@/features/masters/districts/types/district.types";
 
 const PAGE_SIZE = 6;
 
@@ -26,7 +34,13 @@ export default function StatePage() {
   const [region, setRegion] = useState("ALL");
   const [status, setStatus] = useState("ALL");
   const [page, setPage] = useState(1);
+
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+
+  const [isDistrictModalOpen, setIsDistrictModalOpen] = useState(false);
+  const [selectedStateId, setSelectedStateId] = useState<string | undefined>(
+    undefined,
+  );
 
   const params: GetStatesParams = {
     search: search.trim() || undefined,
@@ -41,17 +55,33 @@ export default function StatePage() {
 
   const createMutation = useCreateState();
   const statusMutation = useUpdateStateStatus();
+  const createDistrictsBulkMutation = useCreateDistrictsBulk();
 
   const states = statesQuery.data?.data ?? [];
   const pagination = statesQuery.data?.pagination;
   const summary = summaryQuery.data?.data;
+
+  const selectedState = states.find(
+  (state) => state.id === selectedStateId,
+);
+
+const selectedStateDistrictsQuery = useDistricts({
+  page: 1,
+  limit: 100,
+  ...(selectedStateId ? { stateId: selectedStateId } : {}),
+});
+
+const existingDistricts =
+  selectedStateDistrictsQuery.data?.data?.map(
+    (district) => district.name,
+  ) ?? [];
 
   async function handleCreate(payload: CreateStatePayload) {
     try {
       await createMutation.mutateAsync(payload);
       setIsCreateOpen(false);
     } catch {
-      // Error is displayed inside CreateStateModal.
+      // Error is handled by the mutation hook.
     }
   }
 
@@ -62,13 +92,43 @@ export default function StatePage() {
     try {
       await statusMutation.mutateAsync({
         id,
-        payload: { isActive: !currentStatus },
+        payload: {
+          isActive: !currentStatus,
+        },
       });
     } catch {
-      // Mutation error can be handled here if needed.
+      // Error is handled by the mutation hook.
     }
   }
 
+  function handleOpenDistrictModal(stateId: string) {
+    createDistrictsBulkMutation.reset();
+    setSelectedStateId(stateId);
+    setIsDistrictModalOpen(true);
+  }
+
+
+
+async function handleCreateDistricts(
+  payload: CreateDistrictsBulkPayload,
+) {
+  try {
+    await createDistrictsBulkMutation.mutateAsync(payload);
+
+    setIsDistrictModalOpen(false);
+    setSelectedStateId(undefined);
+  } catch {
+    // Keep the modal open so the user can retry.
+  }
+}
+
+function handleCloseDistrictModal() {
+  if (createDistrictsBulkMutation.isPending) return;
+
+  setIsDistrictModalOpen(false);
+  setSelectedStateId(undefined);
+  createDistrictsBulkMutation.reset();
+}
   function handleFilterChange(
     key: "search" | "region" | "status",
     value: string,
@@ -82,7 +142,6 @@ export default function StatePage() {
 
   return (
     <div className="space-y-5">
-      {/* Header action */}
       <div className="flex justify-end">
         <button
           type="button"
@@ -96,10 +155,8 @@ export default function StatePage() {
         </button>
       </div>
 
-      {/* Summary */}
       <StateSummaryCards summary={summary} />
 
-      {/* Listing */}
       <section className="rounded-[20px] bg-white p-4 shadow-sm sm:p-5">
         <StateFilters
           search={search}
@@ -123,7 +180,6 @@ export default function StatePage() {
         ) : statesQuery.isError ? (
           <div className="py-12 text-center text-sm text-red-500">
             Failed to load states. Please try again.
-
             <button
               type="button"
               onClick={() => statesQuery.refetch()}
@@ -149,6 +205,7 @@ export default function StatePage() {
               pageSize={PAGE_SIZE}
               isUpdating={statusMutation.isPending}
               onStatusChange={handleStatusChange}
+              onAddDistrict={handleOpenDistrictModal}
             />
 
             <StatesPagination
@@ -163,7 +220,6 @@ export default function StatePage() {
         )}
       </section>
 
-      {/* Create modal */}
       <CreateStateModal
         isOpen={isCreateOpen}
         isSubmitting={createMutation.isPending}
@@ -174,9 +230,27 @@ export default function StatePage() {
               : "Failed to create state."
             : undefined
         }
-        onClose={() => setIsCreateOpen(false)}
+        onClose={() => {
+          setIsCreateOpen(false);
+          createMutation.reset();
+        }}
         onSubmit={handleCreate}
       />
+
+<CreateDistrictModal
+  isOpen={isDistrictModalOpen}
+  isSubmitting={createDistrictsBulkMutation.isPending}
+  error={
+    createDistrictsBulkMutation.isError
+      ? createDistrictsBulkMutation.error.message
+      : undefined
+  }
+  fixedStateId={selectedStateId ?? ""}
+  stateName={selectedState?.name ?? ""}
+  existingDistricts={existingDistricts}
+  onClose={handleCloseDistrictModal}
+  onSubmit={handleCreateDistricts}
+/>
     </div>
   );
 }
