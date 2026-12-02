@@ -9,7 +9,7 @@ export const MASTER_TABS = [
   { label: "Enquiry type", value: "enquiry-type" },
   { label: "Enquiry category", value: "enquiry-category" },
   { label: "Enquiry source", value: "enquiry-source" },
-  { label: "Package", value: "package" },
+  { label: "Package", value: "packages" },
   { label: "Vehicle type", value: "vehicle-type" },
   { label: "Meal plans", value: "meal-plans" },
   { label: "Itinerary", value: "itinerary" },

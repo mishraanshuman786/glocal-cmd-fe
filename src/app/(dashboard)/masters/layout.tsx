@@ -9,7 +9,7 @@ const masterTabs = [
   { label: "Enquiry type", slug: "enquiry-type" },
   { label: "Enquiry category", slug: "enquiry-category" },
   { label: "Enquiry source", slug: "enquiry-source" },
-  { label: "Package", slug: "package" },
+  { label: "Package", slug: "packages" },
   { label: "Vehicle type", slug: "vehicle-type" },
   { label: "Meal Plans", slug: "meal-plans" },
   { label: "Itinerary", slug: "itinerary" },
