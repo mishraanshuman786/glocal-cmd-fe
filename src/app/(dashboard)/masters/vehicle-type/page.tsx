@@ -13,12 +13,12 @@ import { useUpdateVehicleType } from "@/features/masters/vehicle-types/hooks/use
 import { useUpdateVehicleTypeStatus } from "@/features/masters/vehicle-types/hooks/use-update-vehicle-type-status";
 import { useDeleteVehicleType } from "@/features/masters/vehicle-types/hooks/use-delete-vehicle-type";
 
-import type { CreateVehicleTypePayload, VehicleType } from "@/features/masters/vehicle-types/types/vehicle-types.type";
+import type { CreateVehicleTypePayload, UpdateVehicleTypePayload, VehicleType } from "@/features/masters/vehicle-types/types/vehicle-types.type";
 import { useVehicleTypes } from "@/features/masters/vehicle-types/hooks/use-vehicle-types";
 
 export default function VehicleTypesPage() {
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
+ const [status, setStatus] = useState("ALL");
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
 
@@ -27,11 +27,11 @@ export default function VehicleTypesPage() {
     useState<VehicleType | null>(null);
 
   const queryParams = {
-    search: search.trim() || undefined,
-    isActive: status === "all" ? undefined : status === "true",
-    page,
-    limit,
-  };
+  search: search.trim() || undefined,
+  isActive: status === "ALL" ? undefined : status === "ACTIVE",
+  page,
+  limit,
+};
 
   const { data, isLoading, isFetching, refetch } = useVehicleTypes(queryParams);
 
@@ -62,32 +62,34 @@ export default function VehicleTypesPage() {
     setEditingVehicleType(null);
   };
 
-  const handleSubmit = (payload: CreateVehicleTypePayload) => {
-    if (editingVehicleType) {
-      updateMutation.mutate(
-        {
-          id: editingVehicleType.id,
-          payload,
-        },
-        {
-          onSuccess: () => {
-            setIsModalOpen(false);
-            setEditingVehicleType(null);
-          },
-        },
-      );
-
-      return;
-    }
-
-    createMutation.mutate(payload, {
-      onSuccess: () => {
-        setIsModalOpen(false);
-        setEditingVehicleType(null);
-        setPage(1);
+const handleSubmit = (
+  payload: CreateVehicleTypePayload | UpdateVehicleTypePayload,
+) => {
+  if (editingVehicleType) {
+    updateMutation.mutate(
+      {
+        id: editingVehicleType.id,
+        payload: payload as UpdateVehicleTypePayload,
       },
-    });
-  };
+      {
+        onSuccess: () => {
+          setIsModalOpen(false);
+          setEditingVehicleType(null);
+        },
+      },
+    );
+
+    return;
+  }
+
+  createMutation.mutate(payload as CreateVehicleTypePayload, {
+    onSuccess: () => {
+      setIsModalOpen(false);
+      setEditingVehicleType(null);
+      setPage(1);
+    },
+  });
+};
 
   const handleStatusChange = (id: string, isActive: boolean) => {
     statusMutation.mutate({
@@ -216,15 +218,16 @@ export default function VehicleTypesPage() {
           </div>
         </div>
 
-        <VehicleTypesTable
-          vehicleTypes={vehicleTypes}
-          isLoading={isLoading}
-          onEdit={openEditModal}
-          onDelete={handleDelete}
-          onStatusChange={handleStatusChange}
-          isDeleting={deleteMutation.isPending}
-          isUpdatingStatus={statusMutation.isPending}
-        />
+     <VehicleTypesTable
+  vehicleTypes={vehicleTypes}
+  page={page}
+  limit={limit}
+  isUpdating={statusMutation.isPending}
+  isDeleting={deleteMutation.isPending}
+  onEdit={openEditModal}
+  onDelete={handleDelete}
+  onStatusChange={handleStatusChange}
+/>
 
         {/* Pagination */}
         {pagination && pagination.totalPages > 0 && (
