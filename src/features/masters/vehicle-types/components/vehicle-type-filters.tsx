@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Search, RefreshCw } from "lucide-react";
@@ -10,13 +11,13 @@ interface VehicleTypeFiltersProps {
   onSearchChange: (value: string) => void;
   onStatusChange: (value: string) => void;
   onRefresh: () => void;
-  isRefreshing?: boolean;
+  isRefreshing: boolean;
 }
 
-const statusOptions = [
-  { label: "All Status", value: "all" },
-  { label: "Active", value: "true" },
-  { label: "Inactive", value: "false" },
+const STATUS_OPTIONS = [
+  { label: "All status", value: "ALL" },
+  { label: "Active", value: "ACTIVE" },
+  { label: "Inactive", value: "INACTIVE" },
 ];
 
 export function VehicleTypeFilters({
@@ -25,48 +26,47 @@ export function VehicleTypeFilters({
   onSearchChange,
   onStatusChange,
   onRefresh,
-  isRefreshing = false,
+  isRefreshing,
 }: VehicleTypeFiltersProps) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="relative w-full sm:max-w-sm">
+    <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="relative min-w-[220px] flex-1">
         <Search
-          size={18}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+          size={17}
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-[#94a3b8]"
         />
 
         <input
           type="text"
           value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
+          onChange={(event) => onSearchChange(event.target.value)}
           placeholder="Search vehicle types..."
-          className="h-10 w-full rounded-lg border border-gray-200 bg-white pl-10 pr-3 text-sm outline-none transition focus:border-[#0879bd] focus:ring-2 focus:ring-[#0879bd]/10"
+          className="h-11 w-full rounded-xl border border-[#d3dfeb] bg-white pl-10 pr-4 text-sm text-[#263746] outline-none transition focus:border-[#1685c7] focus:ring-2 focus:ring-[#1685c7]/10"
         />
       </div>
 
-      <div className="flex items-center gap-2">
-        <div className="w-36">
-          <CustomSelect
-            options={statusOptions}
-            value={status}
-            onChange={onStatusChange}
-            placeholder="All Status"
-          />
-        </div>
-
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={isRefreshing}
-          className="flex h-10 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
-        >
-          <RefreshCw
-            size={16}
-            className={isRefreshing ? "animate-spin" : ""}
-          />
-          <span className="hidden sm:inline">Refresh</span>
-        </button>
+      <div className="w-[150px] shrink-0">
+        <CustomSelect
+          options={STATUS_OPTIONS}
+          value={status}
+          onChange={onStatusChange}
+          placeholder="All status"
+          ariaLabel="Filter by vehicle type status"
+        />
       </div>
+
+      <button
+        type="button"
+        onClick={onRefresh}
+        disabled={isRefreshing}
+        title="Refresh vehicle types"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#d3dfeb] text-[#64748b] transition hover:bg-[#f8fafc] disabled:opacity-50"
+      >
+        <RefreshCw
+          size={17}
+          className={isRefreshing ? "animate-spin" : ""}
+        />
+      </button>
     </div>
   );
 }
