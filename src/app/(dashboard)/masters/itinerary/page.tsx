@@ -175,7 +175,7 @@ export default function ItineraryPage() {
 
           <Link
             href="/masters/itinerary/new"
-            className="rounded-xl bg-[#ff851b] px-5 py-3 text-sm font-semibold text-[#111827] shadow-sm transition hover:bg-[#f4770b]"
+            className="rounded-xl bg-[#ff851b] hover:bg-[#f4770b] px-5 py-3 text-sm font-semibold text-white shadow-sm transition "
           >
             + Add itinerary
           </Link>

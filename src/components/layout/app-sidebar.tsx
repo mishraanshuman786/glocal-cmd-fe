@@ -50,7 +50,7 @@ const navGroups: NavGroup[] = [
     label: "OPERATIONS",
     items: [
       { label: "Bookings", href: "/bookings", icon: CalendarCheck },
-      { label: "Hotels and Vehicles", href: "/hotels-vehicles", icon: Hotel },
+      { label: "Hotels and Vehicles", href: "/hotels-vehicles/hotels", icon: Hotel },
       { label: "Payments", href: "/payments", icon: CreditCard },
       { label: "Post Trip Review", href: "/post-trip-review", icon: MessageSquare },
     ],
