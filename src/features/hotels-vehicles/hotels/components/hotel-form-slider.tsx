@@ -62,32 +62,32 @@ export function HotelFormSlider({
 }: HotelFormSliderProps) {
   const [form, setForm] = useState<HotelFormData>(emptyForm);
   const [isMounted, setIsMounted] = useState(false);
-const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
-useEffect(() => {
-  if (isOpen) {
-    setIsMounted(true);
+  useEffect(() => {
+    if (isOpen) {
+      setIsMounted(true);
 
-    // Allow the initial closed position to render first.
-    requestAnimationFrame(() => {
+      // Allow the initial closed position to render first.
       requestAnimationFrame(() => {
-        setIsVisible(true);
+        requestAnimationFrame(() => {
+          setIsVisible(true);
+        });
       });
-    });
-  } else {
-    setIsVisible(false);
-  }
-}, [isOpen]);
+    } else {
+      setIsVisible(false);
+    }
+  }, [isOpen]);
 
-useEffect(() => {
-  if (isOpen || !isMounted) return;
+  useEffect(() => {
+    if (isOpen || !isMounted) return;
 
-  const timer = window.setTimeout(() => {
-    setIsMounted(false);
-  }, 300);
+    const timer = window.setTimeout(() => {
+      setIsMounted(false);
+    }, 300);
 
-  return () => window.clearTimeout(timer);
-}, [isOpen, isMounted]);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, isMounted]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -111,7 +111,7 @@ useEffect(() => {
     }
   }, [isOpen, hotel]);
 
- if (!isMounted) return null;
+  if (!isMounted) return null;
 
   const handleChange = (
     field: keyof HotelFormData,
@@ -144,21 +144,21 @@ useEffect(() => {
   };
 
   return (
-  <div
-  className={`fixed inset-0 z-50 flex justify-end transition-colors duration-300 ${
-    isVisible ? "bg-slate-900/40" : "bg-slate-900/0"
-  }`}
-  onMouseDown={(event) => {
-    if (event.target === event.currentTarget && !isSubmitting) {
-      onClose();
-    }
-  }}
->
-     <div
-  className={`flex h-full w-full max-w-[620px] flex-col bg-white shadow-2xl transform transition-transform duration-300 ease-in-out ${
-    isVisible ? "translate-x-0" : "translate-x-full"
-  }`}
->
+    <div
+      className={`fixed inset-0 z-50 flex justify-end transition-colors duration-300 ${
+        isVisible ? "bg-slate-900/40" : "bg-slate-900/0"
+      }`}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !isSubmitting) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        className={`flex h-full w-full max-w-[620px] flex-col bg-white shadow-2xl transform transition-transform duration-300 ease-in-out ${
+          isVisible ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#e5edf4] px-6 py-5">
           <div className="flex items-center gap-3">
@@ -249,6 +249,20 @@ useEffect(() => {
                       Unable to load states. Please refresh and try again.
                     </p>
                   )}
+                </div>
+
+                <div>
+                  <label className={labelClass}>
+                    City <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    required
+                    maxLength={150}
+                    value={form.city}
+                    onChange={(e) => handleChange("city", e.target.value)}
+                    placeholder="Enter city name"
+                    className={inputClass}
+                  />
                 </div>
 
                 <div>
