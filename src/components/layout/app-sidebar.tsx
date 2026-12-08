@@ -61,7 +61,7 @@ const navGroups: NavGroup[] = [
       { label: "Masters", href: "/masters/state", icon: Database },
       { label: "Users and Access", href: "/users-access", icon: ShieldCheck },
       { label: "Reports", href: "/reports", icon: BarChart3 },
-      { label: "Settings", href: "/settings", icon: Settings },
+      { label: "Settings", href: "/settings/general", icon: Settings },
     ],
   },
 ];

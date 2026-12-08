@@ -29,11 +29,48 @@ export function CustomSelect({
   ariaLabel = 'Select an option',
 }: CustomSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [openUpward, setOpenUpward] = useState(false);
+  const [maxMenuHeight, setMaxMenuHeight] = useState(280);
+
   const containerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const selectedOption = options.find(
     (option) => option.value === value,
   );
+
+  const calculateMenuPosition = () => {
+    if (!containerRef.current) return;
+
+    const rect = containerRef.current.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const gap = 8;
+    const viewportPadding = 12;
+
+    const spaceBelow =
+      viewportHeight - rect.bottom - gap - viewportPadding;
+
+    const spaceAbove =
+      rect.top - gap - viewportPadding;
+
+    const shouldOpenUpward =
+      spaceBelow < 180 && spaceAbove > spaceBelow;
+
+    const availableSpace = shouldOpenUpward
+      ? spaceAbove
+      : spaceBelow;
+
+    setOpenUpward(shouldOpenUpward);
+    setMaxMenuHeight(Math.max(100, Math.min(280, availableSpace)));
+  };
+
+  const handleOpen = () => {
+    if (!isOpen) {
+      calculateMenuPosition();
+    }
+
+    setIsOpen((prev) => !prev);
+  };
 
   // Close dropdown when clicking outside.
   useEffect(() => {
@@ -68,6 +105,23 @@ export function CustomSelect({
     };
   }, []);
 
+  // Recalculate available space on resize and scroll.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleViewportChange = () => {
+      calculateMenuPosition();
+    };
+
+    window.addEventListener('resize', handleViewportChange);
+    window.addEventListener('scroll', handleViewportChange, true);
+
+    return () => {
+      window.removeEventListener('resize', handleViewportChange);
+      window.removeEventListener('scroll', handleViewportChange, true);
+    };
+  }, [isOpen]);
+
   const handleSelect = (option: CustomSelectOption) => {
     if (option.disabled) return;
 
@@ -87,7 +141,7 @@ export function CustomSelect({
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={handleOpen}
         className={`
           flex h-11 w-full items-center justify-between
           rounded-full border border-[#d3dfeb]
@@ -126,16 +180,19 @@ export function CustomSelect({
       {/* Dropdown Menu */}
       {isOpen && (
         <div
+          ref={menuRef}
           role="listbox"
           aria-label={ariaLabel}
-          className="
-            absolute left-0 top-full z-50 mt-2 w-full
-            overflow-hidden rounded-2xl
-            border border-[#e1e8f0] bg-white
-            p-1.5 shadow-lg shadow-slate-200/60
-            animate-in fade-in slide-in-from-top-1
-            duration-150
-          "
+          style={{ maxHeight: `${maxMenuHeight}px` }}
+          className={`
+            absolute left-0 z-50 w-full
+            overflow-y-auto overscroll-contain
+            rounded-2xl border border-[#e1e8f0]
+            bg-white p-1.5
+            shadow-lg shadow-slate-200/60
+            animate-in fade-in duration-150
+            ${openUpward ? 'bottom-full mb-2' : 'top-full mt-2'}
+          `}
         >
           {options.map((option) => {
             const isSelected = option.value === value;
@@ -149,7 +206,7 @@ export function CustomSelect({
                 disabled={option.disabled}
                 onClick={() => handleSelect(option)}
                 className={`
-                  flex w-full items-center justify-between
+                  flex min-h-10 w-full items-center justify-between
                   rounded-xl px-3 py-2.5 text-left
                   text-sm transition-colors duration-150
                   disabled:cursor-not-allowed disabled:opacity-40
@@ -164,7 +221,7 @@ export function CustomSelect({
 
                 {isSelected && (
                   <svg
-                    className="h-4 w-4 text-[#168dcc]"
+                    className="h-4 w-4 shrink-0 text-[#168dcc]"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
