@@ -1,67 +1,62 @@
+
 import { api } from "../axios";
 
 import type {
   CreatePackagePayload,
-  DeletePackageResponse,
-  GetPackagesParams,
-  PackageResponse,
-  PackagesListResponse,
   UpdatePackagePayload,
-} from "@/features/masters/packages/types/package.types";
+  PackageQueryParams,
+  PackageListResponse,
+  PackageDetailsResponse,
+  PackageStatus,
+} from "@/features/operations/packages/types/package.types";
 
-export const packageApi = {
-  create: async (payload: CreatePackagePayload) => {
-    const { data } = await api.post<PackageResponse>(
-      "/masters/packages",
-      payload,
-    );
+const BASE_URL = "/packages";
 
-    return data;
-  },
+export const packagesApi = {
+  getAll: async (params: PackageQueryParams) => {
+    const response = await api.get<PackageListResponse>(BASE_URL, {
+      params,
+    });
 
-  getAll: async (params?: GetPackagesParams) => {
-    const { data } = await api.get<PackagesListResponse>(
-      "/masters/packages",
-      { params },
-    );
-
-    return data;
+    return response.data;
   },
 
   getById: async (id: string) => {
-    const { data } = await api.get<PackageResponse>(
-      `/masters/packages/${id}`,
+    const response = await api.get<PackageDetailsResponse>(
+      `${BASE_URL}/${id}`,
     );
 
-    return data;
+    return response.data;
+  },
+
+  create: async (payload: CreatePackagePayload) => {
+    const response = await api.post(BASE_URL, payload);
+    return response.data;
   },
 
   update: async (id: string, payload: UpdatePackagePayload) => {
-    const { data } = await api.patch<PackageResponse>(
-      `/masters/packages/${id}`,
-      payload,
-    );
-
-    return data;
+    const response = await api.patch(`${BASE_URL}/${id}`, payload);
+    return response.data;
   },
 
-  updateStatus: async (
-    id: string,
-    payload: { isActive: boolean },
-  ) => {
-    const { data } = await api.patch<PackageResponse>(
-      `/masters/packages/${id}/status`,
-      payload,
-    );
+  updateStatus: async (id: string, status: PackageStatus) => {
+    const response = await api.patch(`${BASE_URL}/${id}/status`, {
+      status,
+    });
 
-    return data;
+    return response.data;
   },
 
   delete: async (id: string) => {
-    const { data } = await api.delete<DeletePackageResponse>(
-      `/masters/packages/${id}`,
-    );
+    const response = await api.delete(`${BASE_URL}/${id}`);
+    return response.data;
+  },
 
-    return data;
+  copy: async (id: string, title: string) => {
+    const response = await api.post(`${BASE_URL}/${id}/copy`, {
+      title,
+    });
+
+    return response.data;
   },
 };

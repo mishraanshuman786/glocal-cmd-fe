@@ -1,10 +1,14 @@
+
 export interface Hotel {
   id: string;
   hotelName: string;
   address: string;
-  stateId: string;
-  stateName: string;
-  city: string;
+
+  placeId: string;
+  placeName: string;
+  countryId: string;
+  countryName: string;
+
   pincode: string | null;
   isActive: boolean;
   contactPerson: string | null;
@@ -19,8 +23,7 @@ export interface Hotel {
 export interface CreateHotelPayload {
   hotelName: string;
   address: string;
-  stateId: string;
-  city: string;
+  placeId: string;
   pincode?: string;
   isActive: boolean;
   contactPerson?: string;
@@ -74,19 +77,6 @@ export interface DeleteHotelResponse {
   message: string;
   data: {
     id: string;
-    hotelName: string;
+    hotelName?: string;
   };
-}
-
-export interface HotelState {
-  id: string;
-  name: string;
-  isActive: boolean;
-}
-
-export interface StatesListResponse {
-  success: boolean;
-  message: string;
-  data: HotelState[];
-  pagination?: HotelPagination;
 }

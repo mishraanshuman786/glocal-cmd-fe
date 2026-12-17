@@ -1,6 +1,12 @@
+
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+
 import { toast } from "sonner";
 
 import {
@@ -8,7 +14,6 @@ import {
   deleteVehicle,
   getVehicleById,
   getVehicles,
-  getVehicleStates,
   getVehicleTypes,
   updateVehicle,
   updateVehicleStatus,
@@ -17,7 +22,6 @@ import {
 import type {
   GetVehiclesParams,
   MasterListResponse,
-  VehicleState,
   VehicleType,
 } from "../types/vehicles.types";
 
@@ -29,7 +33,6 @@ export const vehicleKeys = {
   details: () => [...vehicleKeys.all, "detail"] as const,
   detail: (id: string) => [...vehicleKeys.details(), id] as const,
   types: ["vehicle-types"] as const,
-  states: ["vehicle-states"] as const,
 };
 
 export function useVehicles(params: GetVehiclesParams) {
@@ -57,26 +60,15 @@ function extractMasterItems<T>(
     return response.data;
   }
 
-  if (Array.isArray(response.data?.data)) {
-    return response.data.data;
-  }
-
-  return [];
+  return response.data.data ?? [];
 }
 
 export function useVehicleTypes() {
   return useQuery({
     queryKey: vehicleKeys.types,
     queryFn: getVehicleTypes,
-    select: (response) => extractMasterItems<VehicleType>(response),
-  });
-}
-
-export function useVehicleStates() {
-  return useQuery({
-    queryKey: vehicleKeys.states,
-    queryFn: getVehicleStates,
-    select: (response) => extractMasterItems<VehicleState>(response),
+    select: (response) =>
+      extractMasterItems<VehicleType>(response),
   });
 }
 
@@ -85,12 +77,22 @@ export function useCreateVehicle() {
 
   return useMutation({
     mutationFn: createVehicle,
+
     onSuccess: (response) => {
-      toast.success(response.message || "Vehicle created successfully");
-      queryClient.invalidateQueries({ queryKey: vehicleKeys.all });
+      toast.success(
+        response.message || "Vehicle created successfully",
+      );
+
+      queryClient.invalidateQueries({
+        queryKey: vehicleKeys.all,
+      });
     },
+
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to create vehicle");
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to create vehicle",
+      );
     },
   });
 }
@@ -108,16 +110,24 @@ export function useUpdateVehicle() {
     }) => updateVehicle(id, payload),
 
     onSuccess: (response, variables) => {
-      toast.success(response.message || "Vehicle updated successfully");
+      toast.success(
+        response.message || "Vehicle updated successfully",
+      );
 
-      queryClient.invalidateQueries({ queryKey: vehicleKeys.all });
+      queryClient.invalidateQueries({
+        queryKey: vehicleKeys.all,
+      });
+
       queryClient.invalidateQueries({
         queryKey: vehicleKeys.detail(variables.id),
       });
     },
 
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to update vehicle");
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to update vehicle",
+      );
     },
   });
 }
@@ -126,17 +136,28 @@ export function useUpdateVehicleStatus() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
-      updateVehicleStatus(id, { isActive }),
+    mutationFn: ({
+      id,
+      isActive,
+    }: {
+      id: string;
+      isActive: boolean;
+    }) => updateVehicleStatus(id, { isActive }),
 
     onSuccess: (response) => {
-      toast.success(response.message || "Vehicle status updated");
-      queryClient.invalidateQueries({ queryKey: vehicleKeys.all });
+      toast.success(
+        response.message || "Vehicle status updated",
+      );
+
+      queryClient.invalidateQueries({
+        queryKey: vehicleKeys.all,
+      });
     },
 
     onError: (error: any) => {
       toast.error(
-        error?.response?.data?.message || "Failed to update vehicle status",
+        error?.response?.data?.message ||
+          "Failed to update vehicle status",
       );
     },
   });
@@ -149,12 +170,20 @@ export function useDeleteVehicle() {
     mutationFn: deleteVehicle,
 
     onSuccess: (response) => {
-      toast.success(response.message || "Vehicle deleted successfully");
-      queryClient.invalidateQueries({ queryKey: vehicleKeys.all });
+      toast.success(
+        response.message || "Vehicle deleted successfully",
+      );
+
+      queryClient.invalidateQueries({
+        queryKey: vehicleKeys.all,
+      });
     },
 
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to delete vehicle");
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to delete vehicle",
+      );
     },
   });
 }

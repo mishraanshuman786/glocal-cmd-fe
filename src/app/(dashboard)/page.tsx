@@ -95,6 +95,12 @@ const quickLinks = [
     href: "/masters/itineraries",
     icon: MapPin,
   },
+  {
+    title:"Itinerary Templates",
+  description: "Manage travel itineraries templates",
+  href: "/masters/itinerary-templates",
+  icon: CalendarDays,
+}
 ];
 
 export default function DashboardPage() {

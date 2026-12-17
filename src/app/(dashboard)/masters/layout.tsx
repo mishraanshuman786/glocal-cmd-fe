@@ -4,15 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const masterTabs = [
+  { label: "Itinerary", slug: "itinerary" },
+  { label: "Itinerary Templates", slug: "itinerary-templates" },
   { label: "State", slug: "state" },
   { label: "District", slug: "district" },
   { label: "Enquiry type", slug: "enquiry-type" },
   { label: "Enquiry category", slug: "enquiry-category" },
   { label: "Enquiry source", slug: "enquiry-source" },
-  { label: "Package", slug: "packages" },
   { label: "Vehicle type", slug: "vehicle-type" },
   { label: "Meal Plans", slug: "meal-plans" },
-  { label: "Itinerary", slug: "itinerary" },
 ];
 
 export default function MastersLayout({
@@ -33,9 +33,9 @@ export default function MastersLayout({
 
       <div className="flex gap-2 overflow-x-auto pb-2">
         {masterTabs.map((tab) => {
-          const active = pathname.startsWith(
-            `/masters/${tab.slug}`,
-          );
+          const tabPath = `/masters/${tab.slug}`;
+          const active =
+            pathname === tabPath || pathname.startsWith(`${tabPath}/`);
 
           return (
             <Link

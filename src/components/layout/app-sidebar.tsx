@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   BarChart3,
   Settings,
+  Package,
  
   X,
 } from "lucide-react";
@@ -50,6 +51,7 @@ const navGroups: NavGroup[] = [
     label: "OPERATIONS",
     items: [
       { label: "Bookings", href: "/bookings", icon: CalendarCheck },
+      { label: "Packages", href: "/operations/packages", icon: Package },
       { label: "Hotels and Vehicles", href: "/hotels-vehicles/hotels", icon: Hotel },
       { label: "Payments", href: "/payments", icon: CreditCard },
       { label: "Post Trip Review", href: "/post-trip-review", icon: MessageSquare },

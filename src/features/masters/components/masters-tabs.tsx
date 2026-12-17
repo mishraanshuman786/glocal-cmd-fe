@@ -9,10 +9,10 @@ export const MASTER_TABS = [
   { label: "Enquiry type", value: "enquiry-type" },
   { label: "Enquiry category", value: "enquiry-category" },
   { label: "Enquiry source", value: "enquiry-source" },
-  { label: "Package", value: "packages" },
   { label: "Vehicle type", value: "vehicle-type" },
   { label: "Meal plans", value: "meal-plans" },
   { label: "Itinerary", value: "itinerary" },
+  { label: "Itinerary Templates", value: "itinerary-templates" },
 ] as const;
 
 export type MasterTab = (typeof MASTER_TABS)[number]["value"];

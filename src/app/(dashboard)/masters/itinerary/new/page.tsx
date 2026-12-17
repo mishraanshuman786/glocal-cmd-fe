@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -12,13 +11,13 @@ export default function NewItineraryPage() {
   const router = useRouter();
   const createMutation = useCreateItinerary();
 
-  const handleSave = (payload: CreateItineraryPayload) => {
+  function handleSave(payload: CreateItineraryPayload) {
     createMutation.mutate(payload, {
       onSuccess: () => {
         router.push("/masters/itinerary");
       },
     });
-  };
+  }
 
   return (
     <div>

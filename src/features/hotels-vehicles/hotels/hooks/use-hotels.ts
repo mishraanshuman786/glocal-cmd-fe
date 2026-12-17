@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -12,19 +13,13 @@ import {
   createHotel,
   deleteHotel,
   getHotelById,
-  getHotelStates,
   getHotels,
   updateHotel,
   updateHotelStatus,
 } from "@/lib/api/hotels.api";
 
-
-
 import type {
-  CreateHotelPayload,
   GetHotelsParams,
-  UpdateHotelPayload,
-  UpdateHotelStatusPayload,
 } from "../types/hotel.types";
 
 export const hotelKeys = {
@@ -34,29 +29,21 @@ export const hotelKeys = {
     [...hotelKeys.lists(), params] as const,
   details: () => [...hotelKeys.all, "detail"] as const,
   detail: (id: string) => [...hotelKeys.details(), id] as const,
-  states: ["hotel-states"] as const,
 };
 
 export function useHotels(params: GetHotelsParams) {
   return useQuery({
     queryKey: hotelKeys.list(params),
     queryFn: () => getHotels(params),
+    placeholderData: (previousData) => previousData,
   });
 }
 
-export function useHotelById(id: string) {
+export function useHotelById(id: string, enabled = true) {
   return useQuery({
     queryKey: hotelKeys.detail(id),
     queryFn: () => getHotelById(id),
-    enabled: !!id,
-  });
-}
-
-export function useHotelStates() {
-  return useQuery({
-    queryKey: hotelKeys.states,
-    queryFn: getHotelStates,
-    staleTime: 5 * 60 * 1000,
+    enabled: Boolean(id) && enabled,
   });
 }
 
@@ -64,8 +51,7 @@ export function useCreateHotel() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: CreateHotelPayload) =>
-      createHotel(payload),
+    mutationFn: createHotel,
 
     onSuccess: (response) => {
       toast.success(
@@ -90,7 +76,7 @@ export function useUpdateHotel(id: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: UpdateHotelPayload) =>
+    mutationFn: (payload: Parameters<typeof updateHotel>[1]) =>
       updateHotel(id, payload),
 
     onSuccess: (response) => {
@@ -100,6 +86,10 @@ export function useUpdateHotel(id: string) {
 
       queryClient.invalidateQueries({
         queryKey: hotelKeys.all,
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: hotelKeys.detail(id),
       });
     },
 
@@ -112,16 +102,21 @@ export function useUpdateHotel(id: string) {
   });
 }
 
-export function useUpdateHotelStatus(id: string) {
+export function useUpdateHotelStatus() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: UpdateHotelStatusPayload) =>
-      updateHotelStatus(id, payload),
+    mutationFn: ({
+      id,
+      isActive,
+    }: {
+      id: string;
+      isActive: boolean;
+    }) => updateHotelStatus(id, { isActive }),
 
     onSuccess: (response) => {
       toast.success(
-        response.message || "Hotel status updated successfully",
+        response.message || "Hotel status updated",
       );
 
       queryClient.invalidateQueries({
@@ -142,7 +137,7 @@ export function useDeleteHotel() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => deleteHotel(id),
+    mutationFn: deleteHotel,
 
     onSuccess: (response) => {
       toast.success(

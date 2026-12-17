@@ -10,7 +10,6 @@ import {
   FileText,
   Mail,
   MapPin,
-  Pencil,
   Phone,
   Tag,
   UserRound,
@@ -233,33 +232,25 @@ export function LeadDetailPage({ id }: LeadDetailPageProps) {
             </div>
           </div>
 
-          <div className="flex shrink-0 gap-2">
-            <Link
-              href="/leads"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-            >
-              <ArrowLeft size={16} />
-              Back
-            </Link>
+        <div className="flex shrink-0 gap-2">
+  <Link
+    href="/leads"
+    className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+  >
+    <ArrowLeft size={16} />
+    Back
+  </Link>
 
-            <Link
-              href={`/leads/${lead.id}?edit=true`}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0879bd] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#06669f]"
-            >
-              <Pencil size={16} />
-              Edit Enquiry
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => refetch()}
-              disabled={isFetching}
-              className="rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
-              title="Refresh enquiry"
-            >
-              {isFetching ? "Refreshing..." : "Refresh"}
-            </button>
-          </div>
+  <button
+    type="button"
+    onClick={() => refetch()}
+    disabled={isFetching}
+    className="rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+    title="Refresh enquiry"
+  >
+    {isFetching ? "Refreshing..." : "Refresh"}
+  </button>
+</div>
         </div>
       </div>
 

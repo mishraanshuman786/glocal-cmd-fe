@@ -1,69 +1,47 @@
-
 export type ItineraryStatus = "ACTIVE" | "INACTIVE";
-
-// ============================================
-// Backend response types (IDs included)
-// ============================================
 
 export interface ItineraryActivity {
   id: string;
   title: string;
-  order: number;
+  description: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  activityOrder: number;
 }
 
-export interface ItineraryDay {
-  id: string;
-  dayNumber: number;
+export interface ItineraryActivityPayload {
   title: string;
-  activities: ItineraryActivity[];
-}
-
-// ============================================
-// Create request types (NO IDs)
-// ============================================
-
-export interface CreateItineraryActivity {
-  title: string;
-  order: number;
-}
-
-export interface CreateItineraryDay {
-  dayNumber: number;
-  title: string;
-  activities: CreateItineraryActivity[];
+  description?: string;
+  startTime?: string;
+  endTime?: string;
 }
 
 export interface CreateItineraryPayload {
   title: string;
-  days: CreateItineraryDay[];
+  description?: string;
+  status?: ItineraryStatus;
+  activities: ItineraryActivityPayload[];
 }
 
-// ============================================
-// Update request types
-// ============================================
+export interface UpdateItineraryPayload {
+  title?: string;
+  description?: string;
+  activities?: ItineraryActivityPayload[];
+}
 
 export interface UpdateItineraryStatusRequest {
   status: ItineraryStatus;
 }
 
-// ============================================
-// List response types
-// ============================================
-
 export interface ItineraryListItem {
   id: string;
   title: string;
+  description: string | null;
   status: ItineraryStatus;
   createdAt: string;
   updatedAt: string;
-  durationsDays: number;
   totalActivities: number;
-
-  days: {
-    id: string;
-    dayNumber: number;
-    title: string;
-  }[];
+  activities?: Pick<ItineraryActivity, "id" | "title" | "activityOrder">[];
 }
 
 export interface ItineraryPagination {
@@ -80,26 +58,15 @@ export interface ItineraryListResponse {
   pagination: ItineraryPagination;
 }
 
-export interface GetItinerariesParams {
-  page?: number;
-  limit?: number;
-  search?: string;
-  status?: ItineraryStatus;
-}
-
-// ============================================
-// Detail response types
-// ============================================
-
 export interface ItineraryDetails {
   id: string;
   title: string;
+  description: string | null;
   status: ItineraryStatus;
   createdAt: string;
   updatedAt: string;
-  durationDays: number;
   totalActivities: number;
-  days: ItineraryDay[];
+  activities: ItineraryActivity[];
 }
 
 export interface ItineraryDetailsResponse {
@@ -108,5 +75,16 @@ export interface ItineraryDetailsResponse {
   data: ItineraryDetails;
 }
 
-// Compatibility with existing mock imports, if needed
-export type Itinerary = ItineraryDetails;
+export interface GetItinerariesParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: ItineraryStatus;
+}
+
+export interface ItineraryActivityInput {
+  title: string;
+  description?: string;
+  startTime?: string;
+  endTime?: string;
+}

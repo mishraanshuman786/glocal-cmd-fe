@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -50,6 +51,7 @@ export function HotelsTable({
           <h2 className="text-base font-semibold text-[#10243a]">
             Hotels List
           </h2>
+
           <p className="mt-1 text-xs text-[#718096]">
             Manage all registered hotels.
           </p>
@@ -73,7 +75,7 @@ export function HotelsTable({
               </th>
 
               <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-[#718096]">
-                City
+                Place / Country
               </th>
 
               <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-[#718096]">
@@ -127,12 +129,10 @@ export function HotelsTable({
                   key={hotel.id}
                   className="transition hover:bg-[#f9fbfd]"
                 >
-                  {/* S.No */}
                   <td className="px-5 py-4 text-sm font-medium text-[#718096]">
                     {(currentPage - 1) * limit + index + 1}
                   </td>
 
-                  {/* Hotel Name */}
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e8f4fb] text-[#0879bd]">
@@ -151,24 +151,22 @@ export function HotelsTable({
                     </div>
                   </td>
 
-                  {/* City */}
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-1.5 text-sm text-[#425466]">
                       <MapPin
                         size={15}
                         className="shrink-0 text-[#8a9aaa]"
                       />
-                      {hotel.city}
+                      {hotel.placeName}
                     </div>
 
-                    {hotel.stateName && (
+                    {hotel.countryName && (
                       <p className="mt-1 pl-5 text-xs text-[#8a9aaa]">
-                        {hotel.stateName}
+                        {hotel.countryName}
                       </p>
                     )}
                   </td>
 
-                  {/* Contact */}
                   <td className="px-5 py-4">
                     <div className="space-y-1.5">
                       {hotel.contactPerson && (
@@ -184,12 +182,14 @@ export function HotelsTable({
                         </p>
                       )}
 
-                      {!hotel.contactPerson && !hotel.phone && hotel.email && (
-                        <p className="flex items-center gap-1.5 text-xs text-[#718096]">
-                          <Mail size={12} />
-                          {hotel.email}
-                        </p>
-                      )}
+                      {!hotel.contactPerson &&
+                        !hotel.phone &&
+                        hotel.email && (
+                          <p className="flex items-center gap-1.5 text-xs text-[#718096]">
+                            <Mail size={12} />
+                            {hotel.email}
+                          </p>
+                        )}
 
                       {!hotel.contactPerson &&
                         !hotel.phone &&
@@ -201,7 +201,6 @@ export function HotelsTable({
                     </div>
                   </td>
 
-                  {/* Status */}
                   <td className="px-5 py-4">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
@@ -221,7 +220,6 @@ export function HotelsTable({
                     </span>
                   </td>
 
-                  {/* Actions */}
                   <td className="px-5 py-4">
                     <div className="flex items-center justify-center gap-2">
                       <button
@@ -250,7 +248,6 @@ export function HotelsTable({
         </table>
       </div>
 
-      {/* Pagination */}
       {!isLoading && total > 0 && (
         <div className="flex flex-col gap-3 border-t border-[#e5edf4] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[#718096]">

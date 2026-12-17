@@ -7,7 +7,6 @@ const sections: Record<string, string> = {
   "enquiry-type": "Enquiry type",
   "enquiry-category": "Enquiry category",
   "enquiry-source": "Enquiry source",
-  package: "Package",
   "vehicle-type": "Vehicle type",
   "meal-plans": "Meal plans",
 };

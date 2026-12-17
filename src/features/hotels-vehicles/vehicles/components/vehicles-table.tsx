@@ -11,7 +11,10 @@ import {
   Users,
 } from "lucide-react";
 
-import type { Pagination, Vehicle } from "../types/vehicles.types";
+import type {
+  Pagination,
+  Vehicle,
+} from "../types/vehicles.types";
 
 interface VehiclesTableProps {
   vehicles: Vehicle[];
@@ -45,7 +48,6 @@ export function VehiclesTable({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[#e1eaf2] bg-white shadow-sm">
-      {/* Header */}
       <div className="flex items-center justify-between border-b border-[#e5edf4] px-5 py-4">
         <div>
           <h2 className="text-base font-semibold text-[#10243a]">
@@ -61,7 +63,6 @@ export function VehiclesTable({
         </span>
       </div>
 
-      {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] border-collapse text-left">
           <thead>
@@ -70,7 +71,7 @@ export function VehiclesTable({
                 "S.No",
                 "Vehicle / Operator",
                 "Capacity",
-                "City",
+                "Place / Country",
                 "Contact",
                 "Status",
                 "Actions",
@@ -122,12 +123,10 @@ export function VehiclesTable({
                   key={vehicle.id}
                   className="transition hover:bg-[#f9fbfd]"
                 >
-                  {/* S.No */}
                   <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-[#718096]">
                     {(currentPage - 1) * limit + index + 1}
                   </td>
 
-                  {/* Vehicle / Operator */}
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e8f4fb] text-[#0879bd]">
@@ -153,7 +152,6 @@ export function VehiclesTable({
                     </div>
                   </td>
 
-                  {/* Capacity */}
                   <td className="whitespace-nowrap px-5 py-4">
                     <div className="flex items-center gap-2 text-sm text-[#425466]">
                       <Users size={15} className="text-[#8a9aaa]" />
@@ -165,24 +163,22 @@ export function VehiclesTable({
                     </p>
                   </td>
 
-                  {/* City */}
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-1.5 text-sm text-[#425466]">
                       <MapPin
                         size={15}
                         className="shrink-0 text-[#8a9aaa]"
                       />
-                      {vehicle.city}
+                      {vehicle.placeName}
                     </div>
 
-                    {vehicle.stateName && (
+                    {vehicle.countryName && (
                       <p className="mt-1 pl-5 text-xs text-[#8a9aaa]">
-                        {vehicle.stateName}
+                        {vehicle.countryName}
                       </p>
                     )}
                   </td>
 
-                  {/* Contact */}
                   <td className="px-5 py-4">
                     <div className="space-y-1.5">
                       {vehicle.contactPerson && (
@@ -206,7 +202,6 @@ export function VehiclesTable({
                     </div>
                   </td>
 
-                  {/* Status */}
                   <td className="px-5 py-4">
                     <button
                       type="button"
@@ -229,7 +224,6 @@ export function VehiclesTable({
                     </button>
                   </td>
 
-                  {/* Actions */}
                   <td className="px-5 py-4">
                     <div className="flex items-center justify-center gap-2">
                       <button
@@ -258,7 +252,6 @@ export function VehiclesTable({
         </table>
       </div>
 
-      {/* Pagination */}
       {!isLoading && total > 0 && (
         <div className="flex flex-col gap-3 border-t border-[#e5edf4] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[#718096]">

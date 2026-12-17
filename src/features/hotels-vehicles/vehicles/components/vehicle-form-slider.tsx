@@ -1,11 +1,18 @@
+
 "use client";
 
 import { FormEvent, useEffect, useState, useRef } from "react";
-import { X, CarFront, Loader2, Save, AlertCircle } from "lucide-react";
+import {
+  X,
+  CarFront,
+  Loader2,
+  Save,
+  AlertCircle,
+} from "lucide-react";
 
 import { CustomSelect } from "@/components/ui/custom-select";
-
-import { useVehicleStates, useVehicleTypes } from "../hooks/use-vehicles";
+import { useCountries, usePlaces } from "@/features/leads/hooks/use-locations";
+import { useVehicleTypes } from "../hooks/use-vehicles";
 
 import type {
   CreateVehiclePayload,
@@ -33,8 +40,8 @@ interface VehicleFormState {
   phone: string;
   email: string;
   gstNumber: string;
-  city: string;
-  stateId: string;
+  countryId: string;
+  placeId: string;
   ratePerKm: string;
   ratePerDay: string;
   notes: string;
@@ -52,8 +59,8 @@ const initialForm: VehicleFormState = {
   phone: "",
   email: "",
   gstNumber: "",
-  city: "",
-  stateId: "",
+  countryId: "",
+  placeId: "",
   ratePerKm: "",
   ratePerDay: "",
   notes: "",
@@ -72,11 +79,14 @@ const statusOptions = [
 const inputClass =
   "h-11 w-full rounded-xl border border-[#d3dfeb] bg-white px-3.5 text-sm text-[#263746] outline-none transition placeholder:text-[#a0adba] focus:border-[#168dcc] focus:ring-2 focus:ring-[#168dcc]/10";
 
-const labelClass = "mb-1.5 block text-sm font-medium text-[#405467]";
+const labelClass =
+  "mb-1.5 block text-sm font-medium text-[#405467]";
 
-const sectionClass = "rounded-2xl border border-[#e5edf4] bg-white p-4";
+const sectionClass =
+  "rounded-2xl border border-[#e5edf4] bg-white p-4";
 
-const sectionTitleClass = "mb-4 text-sm font-semibold text-[#263746]";
+const sectionTitleClass =
+  "mb-4 text-sm font-semibold text-[#263746]";
 
 export function VehicleFormSlider({
   isOpen,
@@ -88,52 +98,12 @@ export function VehicleFormSlider({
   const [form, setForm] = useState<VehicleFormState>(initialForm);
   const [formError, setFormError] = useState("");
   const [isMounted, setIsMounted] = useState(false);
-const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
-const animationFrameRef = useRef<number | null>(null);
-const secondAnimationFrameRef = useRef<number | null>(null);
-const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-useEffect(() => {
-  if (isOpen) {
-    if (closeTimeoutRef.current) {
-      clearTimeout(closeTimeoutRef.current);
-      closeTimeoutRef.current = null;
-    }
-
-    setIsMounted(true);
-
-    animationFrameRef.current = requestAnimationFrame(() => {
-      secondAnimationFrameRef.current = requestAnimationFrame(() => {
-        setIsVisible(true);
-      });
-    });
-  } else {
-    setIsVisible(false);
-
-    closeTimeoutRef.current = setTimeout(() => {
-      setIsMounted(false);
-      closeTimeoutRef.current = null;
-    }, 300);
-  }
-
-  return () => {
-    if (animationFrameRef.current !== null) {
-      cancelAnimationFrame(animationFrameRef.current);
-      animationFrameRef.current = null;
-    }
-
-    if (secondAnimationFrameRef.current !== null) {
-      cancelAnimationFrame(secondAnimationFrameRef.current);
-      secondAnimationFrameRef.current = null;
-    }
-
-    if (closeTimeoutRef.current) {
-      clearTimeout(closeTimeoutRef.current);
-      closeTimeoutRef.current = null;
-    }
-  };
-}, [isOpen]);
+  const animationFrameRef = useRef<number | null>(null);
+  const secondAnimationFrameRef = useRef<number | null>(null);
+  const closeTimeoutRef =
+    useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const {
     data: vehicleTypes = [],
@@ -143,11 +113,60 @@ useEffect(() => {
   } = useVehicleTypes();
 
   const {
-    data: states = [],
-    isLoading: isLoadingStates,
-    isError: isStatesError,
-    refetch: refetchStates,
-  } = useVehicleStates();
+    data: countries = [],
+    isLoading: isLoadingCountries,
+    isError: isCountriesError,
+    refetch: refetchCountries,
+  } = useCountries();
+
+  const {
+    data: places = [],
+    isLoading: isLoadingPlaces,
+    isError: isPlacesError,
+    refetch: refetchPlaces,
+  } = usePlaces(form.countryId);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (closeTimeoutRef.current) {
+        clearTimeout(closeTimeoutRef.current);
+        closeTimeoutRef.current = null;
+      }
+
+      setIsMounted(true);
+
+      animationFrameRef.current = requestAnimationFrame(() => {
+        secondAnimationFrameRef.current =
+          requestAnimationFrame(() => {
+            setIsVisible(true);
+          });
+      });
+    } else {
+      setIsVisible(false);
+
+      closeTimeoutRef.current = setTimeout(() => {
+        setIsMounted(false);
+        closeTimeoutRef.current = null;
+      }, 300);
+    }
+
+    return () => {
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+
+      if (secondAnimationFrameRef.current !== null) {
+        cancelAnimationFrame(secondAnimationFrameRef.current);
+        secondAnimationFrameRef.current = null;
+      }
+
+      if (closeTimeoutRef.current) {
+        clearTimeout(closeTimeoutRef.current);
+        closeTimeoutRef.current = null;
+      }
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -167,8 +186,8 @@ useEffect(() => {
         phone: vehicle.phone ?? "",
         email: vehicle.email ?? "",
         gstNumber: vehicle.gstNumber ?? "",
-        city: vehicle.city ?? "",
-        stateId: vehicle.stateId ?? "",
+        countryId: vehicle.countryId ?? "",
+        placeId: vehicle.placeId ?? "",
         ratePerKm: vehicle.ratePerKm ?? "",
         ratePerDay: vehicle.ratePerDay ?? "",
         notes: vehicle.notes ?? "",
@@ -188,10 +207,11 @@ useEffect(() => {
     };
 
     document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [isOpen, isSubmitting, onClose]);
 
- if (!isMounted) return null;
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen, isSubmitting, onClose]);
 
   const updateField = <K extends keyof VehicleFormState>(
     field: K,
@@ -203,6 +223,16 @@ useEffect(() => {
     }));
   };
 
+  const handleCountryChange = (countryId: string) => {
+    setForm((previous) => ({
+      ...previous,
+      countryId,
+      placeId: "",
+    }));
+  };
+
+  if (!isMounted) return null;
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError("");
@@ -211,7 +241,9 @@ useEffect(() => {
     const gstNumber = form.gstNumber.trim().toUpperCase();
 
     if (!/^[A-Z]{2}-\d{2}-[A-Z]{1,3}-\d{4}$/.test(vehicleNumber)) {
-      setFormError("Enter a valid vehicle number, e.g. MH-01-AB-1234.");
+      setFormError(
+        "Enter a valid vehicle number, e.g. UP-70-AB-1234.",
+      );
       return;
     }
 
@@ -220,7 +252,10 @@ useEffect(() => {
       return;
     }
 
-    if (!form.seatingCapacity || Number(form.seatingCapacity) < 1) {
+    if (
+      !form.seatingCapacity ||
+      Number(form.seatingCapacity) < 1
+    ) {
       setFormError("Seating capacity must be at least 1.");
       return;
     }
@@ -230,20 +265,30 @@ useEffect(() => {
       return;
     }
 
-    if (!form.stateId) {
-      setFormError("Please select a state.");
+    if (!form.countryId) {
+      setFormError("Please select a country.");
+      return;
+    }
+
+    if (!form.placeId) {
+      setFormError("Please select a place.");
       return;
     }
 
     if (
       gstNumber &&
-      !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstNumber)
+      !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(
+        gstNumber,
+      )
     ) {
       setFormError("Enter a valid 15-character GST number.");
       return;
     }
 
-    if (form.phone.trim() && !/^[0-9+\-\s]{7,20}$/.test(form.phone.trim())) {
+    if (
+      form.phone.trim() &&
+      !/^[0-9+\-\s]{7,20}$/.test(form.phone.trim())
+    ) {
       setFormError("Enter a valid contact phone number.");
       return;
     }
@@ -253,11 +298,15 @@ useEffect(() => {
 
     if (
       (ratePerKm &&
-        (!Number.isFinite(Number(ratePerKm)) || Number(ratePerKm) < 0)) ||
+        (!Number.isFinite(Number(ratePerKm)) ||
+          Number(ratePerKm) < 0)) ||
       (ratePerDay &&
-        (!Number.isFinite(Number(ratePerDay)) || Number(ratePerDay) < 0))
+        (!Number.isFinite(Number(ratePerDay)) ||
+          Number(ratePerDay) < 0))
     ) {
-      setFormError("Rates must be valid non-negative numbers.");
+      setFormError(
+        "Rates must be valid non-negative numbers.",
+      );
       return;
     }
 
@@ -269,21 +318,32 @@ useEffect(() => {
       modelMake: form.modelMake.trim(),
       isActive: form.isActive === "true",
       operatorName: form.operatorName.trim(),
-      city: form.city.trim(),
-      stateId: form.stateId,
+      placeId: form.placeId,
       ...(form.contactPerson.trim() && {
         contactPerson: form.contactPerson.trim(),
       }),
-      ...(form.phone.trim() && { phone: form.phone.trim() }),
-      ...(form.email.trim() && { email: form.email.trim() }),
+      ...(form.phone.trim() && {
+        phone: form.phone.trim(),
+      }),
+      ...(form.email.trim() && {
+        email: form.email.trim(),
+      }),
       ...(gstNumber && { gstNumber }),
-      ...(ratePerKm && { ratePerKm: Number(ratePerKm) }),
-      ...(ratePerDay && { ratePerDay: Number(ratePerDay) }),
-      ...(form.notes.trim() && { notes: form.notes.trim() }),
+      ...(ratePerKm && {
+        ratePerKm: Number(ratePerKm),
+      }),
+      ...(ratePerDay && {
+        ratePerDay: Number(ratePerDay),
+      }),
+      ...(form.notes.trim() && {
+        notes: form.notes.trim(),
+      }),
     };
 
-    if (!payload.modelMake || !payload.operatorName || !payload.city) {
-      setFormError("Please complete Model / Make, Operator Name, and City.");
+    if (!payload.modelMake || !payload.operatorName) {
+      setFormError(
+        "Please complete Model / Make and Operator Name.",
+      );
       return;
     }
 
@@ -295,32 +355,37 @@ useEffect(() => {
     value: type.id,
   }));
 
-  const stateOptions = states.map((state) => ({
-    label: state.name,
-    value: state.id,
+  const countryOptions = countries.map((country) => ({
+    label: country.name,
+    value: country.id,
   }));
 
- return (
-  <div
-    className={`fixed inset-0 z-[100] flex justify-end transition-colors duration-300 ${
-      isVisible ? "bg-slate-950/35" : "bg-slate-950/0"
-    }`}
-  >
+  const placeOptions = places.map((place) => ({
+    label: `${place.name} (${place.type})`,
+    value: place.id,
+  }));
+
+  return (
+    <div
+      className={`fixed inset-0 z-[100] flex justify-end transition-colors duration-300 ${
+        isVisible ? "bg-slate-950/35" : "bg-slate-950/0"
+      }`}
+    >
       <button
         type="button"
         aria-label="Close vehicle form"
         disabled={isSubmitting}
         onClick={onClose}
         className={`absolute inset-0 backdrop-blur-[1px] transition-opacity duration-300 ${
-  isVisible ? "opacity-100" : "opacity-0"
-}`}
+          isVisible ? "opacity-100" : "opacity-0"
+        }`}
       />
 
       <div
-  className={`relative flex h-full w-full max-w-[680px] flex-col bg-[#f7fafc] shadow-2xl transition-transform duration-300 ease-in-out ${
-    isVisible ? "translate-x-0" : "translate-x-full"
-  }`}
->
+        className={`relative flex h-full w-full max-w-[680px] flex-col bg-[#f7fafc] shadow-2xl transition-transform duration-300 ease-in-out ${
+          isVisible ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
         <div className="flex shrink-0 items-center justify-between border-b border-[#e5edf4] bg-white px-5 py-4 sm:px-7">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#eaf5fc] text-[#0879bd]">
@@ -331,6 +396,7 @@ useEffect(() => {
               <h2 className="text-lg font-semibold text-[#263746]">
                 {vehicle ? "Update Vehicle" : "Add Vehicle"}
               </h2>
+
               <p className="mt-0.5 text-xs text-[#8998a7]">
                 {vehicle
                   ? "Update vehicle and operator information"
@@ -349,7 +415,10 @@ useEffect(() => {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <form
+          onSubmit={handleSubmit}
+          className="flex min-h-0 flex-1 flex-col"
+        >
           <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-7">
             {formError && (
               <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
@@ -360,19 +429,25 @@ useEffect(() => {
 
             {/* Vehicle information */}
             <section className={sectionClass}>
-              <h3 className={sectionTitleClass}>Vehicle Information</h3>
+              <h3 className={sectionTitleClass}>
+                Vehicle Information
+              </h3>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className={labelClass}>
                     Vehicle Number <span className="text-rose-500">*</span>
                   </label>
+
                   <input
                     value={form.vehicleNumber}
                     onChange={(e) =>
-                      updateField("vehicleNumber", e.target.value.toUpperCase())
+                      updateField(
+                        "vehicleNumber",
+                        e.target.value.toUpperCase(),
+                      )
                     }
-                    placeholder="MH-01-AB-1234"
+                    placeholder="UP-70-AB-1234"
                     className={inputClass}
                     required
                   />
@@ -386,7 +461,9 @@ useEffect(() => {
                   <CustomSelect
                     options={vehicleTypeOptions}
                     value={form.vehicleTypeId}
-                    onChange={(value) => updateField("vehicleTypeId", value)}
+                    onChange={(value) =>
+                      updateField("vehicleTypeId", value)
+                    }
                     placeholder={
                       isLoadingTypes
                         ? "Loading vehicle types..."
@@ -417,8 +494,10 @@ useEffect(() => {
 
                 <div>
                   <label className={labelClass}>
-                    Seating Capacity <span className="text-rose-500">*</span>
+                    Seating Capacity{" "}
+                    <span className="text-rose-500">*</span>
                   </label>
+
                   <input
                     type="number"
                     min="1"
@@ -436,6 +515,7 @@ useEffect(() => {
                   <label className={labelClass}>
                     AC Type <span className="text-rose-500">*</span>
                   </label>
+
                   <CustomSelect
                     options={acOptions}
                     value={form.acType}
@@ -449,9 +529,12 @@ useEffect(() => {
 
                 <div>
                   <label className={labelClass}>Model / Make</label>
+
                   <input
                     value={form.modelMake}
-                    onChange={(e) => updateField("modelMake", e.target.value)}
+                    onChange={(e) =>
+                      updateField("modelMake", e.target.value)
+                    }
                     placeholder="e.g. Toyota Innova"
                     className={inputClass}
                     required
@@ -460,10 +543,13 @@ useEffect(() => {
 
                 <div>
                   <label className={labelClass}>Vehicle Status</label>
+
                   <CustomSelect
                     options={statusOptions}
                     value={form.isActive}
-                    onChange={(value) => updateField("isActive", value)}
+                    onChange={(value) =>
+                      updateField("isActive", value)
+                    }
                     placeholder="Select status"
                     ariaLabel="Vehicle status"
                   />
@@ -483,6 +569,7 @@ useEffect(() => {
                     Operator / Agency Name{" "}
                     <span className="text-rose-500">*</span>
                   </label>
+
                   <input
                     value={form.operatorName}
                     onChange={(e) =>
@@ -496,6 +583,7 @@ useEffect(() => {
 
                 <div>
                   <label className={labelClass}>Contact Person</label>
+
                   <input
                     value={form.contactPerson}
                     onChange={(e) =>
@@ -508,10 +596,13 @@ useEffect(() => {
 
                 <div>
                   <label className={labelClass}>Phone</label>
+
                   <input
                     type="tel"
                     value={form.phone}
-                    onChange={(e) => updateField("phone", e.target.value)}
+                    onChange={(e) =>
+                      updateField("phone", e.target.value)
+                    }
                     placeholder="9876543210"
                     className={inputClass}
                   />
@@ -519,10 +610,13 @@ useEffect(() => {
 
                 <div>
                   <label className={labelClass}>Email</label>
+
                   <input
                     type="email"
                     value={form.email}
-                    onChange={(e) => updateField("email", e.target.value)}
+                    onChange={(e) =>
+                      updateField("email", e.target.value)
+                    }
                     placeholder="operator@example.com"
                     className={inputClass}
                   />
@@ -530,10 +624,14 @@ useEffect(() => {
 
                 <div>
                   <label className={labelClass}>GST Number</label>
+
                   <input
                     value={form.gstNumber}
                     onChange={(e) =>
-                      updateField("gstNumber", e.target.value.toUpperCase())
+                      updateField(
+                        "gstNumber",
+                        e.target.value.toUpperCase(),
+                      )
                     }
                     maxLength={15}
                     placeholder="27AAAAA0000A1Z5"
@@ -545,53 +643,93 @@ useEffect(() => {
 
             {/* Location */}
             <section className={sectionClass}>
-              <h3 className={sectionTitleClass}>Location Information</h3>
+              <h3 className={sectionTitleClass}>
+                Location Information
+              </h3>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className={labelClass}>
-                    City <span className="text-rose-500">*</span>
+                    Country <span className="text-rose-500">*</span>
                   </label>
-                  <input
-                    value={form.city}
-                    onChange={(e) => updateField("city", e.target.value)}
-                    placeholder="Enter city"
-                    className={inputClass}
-                    required
+
+                  <CustomSelect
+                    options={countryOptions}
+                    value={form.countryId}
+                    onChange={handleCountryChange}
+                    placeholder={
+                      isLoadingCountries
+                        ? "Loading countries..."
+                        : "Select country"
+                    }
+                    disabled={
+                      isLoadingCountries || isCountriesError
+                    }
+                    ariaLabel="Country"
                   />
+
+                  {isCountriesError && (
+                    <button
+                      type="button"
+                      onClick={() => refetchCountries()}
+                      className="mt-1 text-xs text-rose-600 hover:underline"
+                    >
+                      Unable to load countries. Retry
+                    </button>
+                  )}
+
+                  {!isLoadingCountries &&
+                    !isCountriesError &&
+                    countries.length === 0 && (
+                      <p className="mt-1 text-xs text-amber-600">
+                        No active countries found.
+                      </p>
+                    )}
                 </div>
 
                 <div>
                   <label className={labelClass}>
-                    State <span className="text-rose-500">*</span>
+                    Place <span className="text-rose-500">*</span>
                   </label>
 
                   <CustomSelect
-                    options={stateOptions}
-                    value={form.stateId}
-                    onChange={(value) => updateField("stateId", value)}
-                    placeholder={
-                      isLoadingStates ? "Loading states..." : "Select state"
+                    options={placeOptions}
+                    value={form.placeId}
+                    onChange={(value) =>
+                      updateField("placeId", value)
                     }
-                    disabled={isLoadingStates || isStatesError}
-                    ariaLabel="State"
+                    placeholder={
+                      !form.countryId
+                        ? "Select country first"
+                        : isLoadingPlaces
+                          ? "Loading places..."
+                          : "Select place"
+                    }
+                    disabled={
+                      !form.countryId ||
+                      isLoadingPlaces ||
+                      isPlacesError ||
+                      places.length === 0
+                    }
+                    ariaLabel="Place"
                   />
 
-                  {isStatesError && (
+                  {isPlacesError && (
                     <button
                       type="button"
-                      onClick={() => refetchStates()}
+                      onClick={() => refetchPlaces()}
                       className="mt-1 text-xs text-rose-600 hover:underline"
                     >
-                      Unable to load states. Retry
+                      Unable to load places. Retry
                     </button>
                   )}
 
-                  {!isLoadingStates &&
-                    !isStatesError &&
-                    states.length === 0 && (
+                  {form.countryId &&
+                    !isLoadingPlaces &&
+                    !isPlacesError &&
+                    places.length === 0 && (
                       <p className="mt-1 text-xs text-amber-600">
-                        No active states found.
+                        No active places found for this country.
                       </p>
                     )}
                 </div>
@@ -606,26 +744,36 @@ useEffect(() => {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className={labelClass}>Rate per KM (₹)</label>
+                  <label className={labelClass}>
+                    Rate per KM (₹)
+                  </label>
+
                   <input
                     type="number"
                     min="0"
                     step="0.01"
                     value={form.ratePerKm}
-                    onChange={(e) => updateField("ratePerKm", e.target.value)}
+                    onChange={(e) =>
+                      updateField("ratePerKm", e.target.value)
+                    }
                     placeholder="e.g. 18.50"
                     className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className={labelClass}>Rate per Day (₹)</label>
+                  <label className={labelClass}>
+                    Rate per Day (₹)
+                  </label>
+
                   <input
                     type="number"
                     min="0"
                     step="0.01"
                     value={form.ratePerDay}
-                    onChange={(e) => updateField("ratePerDay", e.target.value)}
+                    onChange={(e) =>
+                      updateField("ratePerDay", e.target.value)
+                    }
                     placeholder="e.g. 2500"
                     className={inputClass}
                   />
@@ -633,10 +781,13 @@ useEffect(() => {
 
                 <div className="sm:col-span-2">
                   <label className={labelClass}>Notes</label>
+
                   <textarea
                     rows={3}
                     value={form.notes}
-                    onChange={(e) => updateField("notes", e.target.value)}
+                    onChange={(e) =>
+                      updateField("notes", e.target.value)
+                    }
                     placeholder="Additional vehicle details..."
                     className="w-full resize-none rounded-xl border border-[#d3dfeb] bg-white px-3.5 py-3 text-sm text-[#263746] outline-none transition placeholder:text-[#a0adba] focus:border-[#168dcc] focus:ring-2 focus:ring-[#168dcc]/10"
                   />
@@ -660,17 +811,20 @@ useEffect(() => {
               disabled={
                 isSubmitting ||
                 isLoadingTypes ||
-                isLoadingStates ||
+                isLoadingCountries ||
+                isLoadingPlaces ||
                 isTypesError ||
-                isStatesError
+                isCountriesError ||
+                isPlacesError
               }
-              className="flex h-10 items-center gap-2 rounded-xl bg-[#ff851b] hover:bg-[#f4770b] px-6 text-sm font-semibold text-white transition  disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-10 items-center gap-2 rounded-xl bg-[#ff851b] px-6 text-sm font-semibold text-white transition hover:bg-[#f4770b] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? (
                 <Loader2 size={16} className="animate-spin" />
               ) : (
                 <Save size={16} />
               )}
+
               {isSubmitting
                 ? "Saving..."
                 : vehicle

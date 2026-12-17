@@ -1,13 +1,11 @@
 
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import {
-  Eye,
   ChevronLeft,
   ChevronRight,
-  Pencil,
 } from "lucide-react";
 
 import type {
@@ -43,15 +41,12 @@ function formatDate(value: string) {
 function StatusBadge({ status }: { status: EnquiryStatus }) {
   return (
     <span
-      className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${
-        statusStyles[status]
-      }`}
+      className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${statusStyles[status]}`}
     >
       {status.charAt(0) + status.slice(1).toLowerCase()}
     </span>
   );
 }
-
 
 function SourceBadge({ lead }: { lead: Lead }) {
   const sourceName =
@@ -76,7 +71,6 @@ function SourceBadge({ lead }: { lead: Lead }) {
   );
 }
 
-
 export function LeadsTable({
   leads,
   pagination,
@@ -84,12 +78,13 @@ export function LeadsTable({
   page,
   onPageChange,
 }: LeadsTableProps) {
+  const router = useRouter();
   const totalPages = pagination?.totalPages ?? 1;
 
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1100px] border-collapse text-left">
+        <table className="w-full min-w-[1000px] border-collapse text-left">
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50">
               {[
@@ -102,7 +97,6 @@ export function LeadsTable({
                 "State",
                 "Date",
                 "Status",
-                "Actions",
               ].map((heading) => (
                 <th
                   key={heading}
@@ -118,7 +112,7 @@ export function LeadsTable({
             {isLoading ? (
               <tr>
                 <td
-                  colSpan={10}
+                  colSpan={9}
                   className="px-4 py-14 text-center text-sm text-gray-500"
                 >
                   Loading enquiries...
@@ -126,10 +120,7 @@ export function LeadsTable({
               </tr>
             ) : leads.length === 0 ? (
               <tr>
-                <td
-                  colSpan={10}
-                  className="px-4 py-14 text-center"
-                >
+                <td colSpan={9} className="px-4 py-14 text-center">
                   <p className="font-medium text-gray-700">
                     No enquiries found
                   </p>
@@ -142,7 +133,17 @@ export function LeadsTable({
               leads.map((lead) => (
                 <tr
                   key={lead.id}
-                  className="transition hover:bg-gray-50/70"
+                  role="link"
+                  tabIndex={0}
+                  onClick={() => router.push(`/leads/${lead.id}`)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      router.push(`/leads/${lead.id}`);
+                    }
+                  }}
+                  className="cursor-pointer transition-colors hover:bg-blue-50/60 focus-visible:bg-blue-50 focus-visible:outline-none"
+                  title={`View enquiry ${lead.enquiryNumber}`}
                 >
                   <td className="whitespace-nowrap px-4 py-4">
                     <span className="text-sm font-semibold text-[#0879bd]">
@@ -151,12 +152,9 @@ export function LeadsTable({
                   </td>
 
                   <td className="px-4 py-4">
-                    <Link
-                      href={`/leads/${lead.id}`}
-                      className="font-medium text-gray-900 hover:text-[#0879bd]"
-                    >
+                    <span className="font-medium text-gray-900">
                       {lead.clientName}
-                    </Link>
+                    </span>
 
                     {lead.companyName && (
                       <p className="mt-0.5 text-xs text-gray-400">
@@ -197,26 +195,6 @@ export function LeadsTable({
                   <td className="px-4 py-4">
                     <StatusBadge status={lead.status} />
                   </td>
-
-                  <td className="px-4 py-4">
-                    <div className="flex items-center gap-2">
-                      <Link
-                        href={`/leads/${lead.id}`}
-                        title="View enquiry"
-                        className="rounded-lg border border-gray-200 p-2 text-gray-500 transition hover:border-[#0879bd] hover:text-[#0879bd]"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Link>
-
-                      <Link
-                        href={`/leads/${lead.id}?edit=true`}
-                        title="Edit enquiry"
-                        className="rounded-lg border border-gray-200 p-2 text-gray-500 transition hover:border-[#0879bd] hover:text-[#0879bd]"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Link>
-                    </div>
-                  </td>
                 </tr>
               ))
             )}
@@ -228,14 +206,14 @@ export function LeadsTable({
         <p className="text-sm text-gray-500">
           Showing{" "}
           {pagination?.total
-            ? (page - 1) * (pagination.limit) + 1
-            : 0}
-          {" "}to{" "}
+            ? (page - 1) * pagination.limit + 1
+            : 0}{" "}
+          to{" "}
           {Math.min(
             page * (pagination?.limit ?? 10),
             pagination?.total ?? 0,
-          )}
-          {" "}of {pagination?.total ?? 0} enquiries
+          )}{" "}
+          of {pagination?.total ?? 0} enquiries
         </p>
 
         <div className="flex items-center gap-2">

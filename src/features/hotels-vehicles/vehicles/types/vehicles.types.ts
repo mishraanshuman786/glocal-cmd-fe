@@ -15,9 +15,12 @@ export interface Vehicle {
   phone: string | null;
   email: string | null;
   gstNumber: string | null;
-  city: string;
-  stateId: string;
-  stateName: string;
+
+  placeId: string;
+  placeName: string;
+  countryId: string;
+  countryName: string;
+
   ratePerKm: string | null;
   ratePerDay: string | null;
   notes: string | null;
@@ -37,8 +40,9 @@ export interface CreateVehiclePayload {
   phone?: string;
   email?: string;
   gstNumber?: string;
-  city: string;
-  stateId: string;
+
+  placeId: string;
+
   ratePerKm?: number;
   ratePerDay?: number;
   notes?: string;
@@ -93,12 +97,6 @@ export interface DeleteVehicleResponse {
 }
 
 export interface VehicleType {
-  id: string;
-  name: string;
-  isActive: boolean;
-}
-
-export interface VehicleState {
   id: string;
   name: string;
   isActive: boolean;

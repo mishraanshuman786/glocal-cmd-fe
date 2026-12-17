@@ -1,169 +1,157 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-
-import { ItineraryDayCard } from "./itinerary-day-card";
-import { ItinerarySummary } from "./itinerary-summary";
-import { useAutoScrollFocus } from "@/hooks/use-auto-scroll-focus";
+import { ArrowLeft, Save } from "lucide-react";
 
 import type {
-  ItineraryDay,
   CreateItineraryPayload,
+  ItineraryDetails,
+  ItineraryActivityPayload,
+  ItineraryActivityInput,
 } from "../types/itinerary.types";
+
+import { useAutoScrollFocus } from "@/hooks/use-auto-scroll-focus";
+
+import { ItineraryActivityFields } from "./itinerary-activity-fields";
+import { ItinerarySummary } from "./itinerary-summary";
 
 interface ItineraryFormProps {
   onSave: (payload: CreateItineraryPayload) => void;
   isSaving?: boolean;
+  initialData?: ItineraryDetails;
+  mode?: "create" | "edit";
 }
 
-// Temporary IDs are only for frontend state management
-function createId() {
-  return crypto.randomUUID();
+interface ActivityFormItem {
+  id: string;
+  title: string;
+  description: string;
+  startTime: string;
+  endTime: string;
 }
 
-function createDay(dayNumber: number): ItineraryDay {
+function createActivity(): ActivityFormItem {
   return {
-    id: createId(),
-    dayNumber,
+    id: crypto.randomUUID(),
     title: "",
-    activities: [],
+    description: "",
+    startTime: "",
+    endTime: "",
   };
+}
+
+function mapInitialActivities(
+  data: ItineraryDetails,
+): ActivityFormItem[] {
+  return data.activities.map((activity) => ({
+    id: activity.id,
+    title: activity.title,
+    description: activity.description ?? "",
+    startTime: activity.startTime?.slice(0, 5) ?? "",
+    endTime: activity.endTime?.slice(0, 5) ?? "",
+  }));
 }
 
 export function ItineraryForm({
   onSave,
   isSaving = false,
+  initialData,
+  mode = "create",
 }: ItineraryFormProps) {
   const router = useRouter();
 
-  const { scrollTo } = useAutoScrollFocus({
-  behavior: "smooth",
-  block: "center",
-});
+  const { scrollTo, cancelScroll } = useAutoScrollFocus({
+    behavior: "smooth",
+    block: "center",
+  });
 
-  const [title, setTitle] = useState("");
-  const [days, setDays] = useState<ItineraryDay[]>([]);
-
-  const totalActivities = useMemo(
-    () =>
-      days.reduce(
-        (total, day) => total + day.activities.length,
-        0,
-      ),
-    [days],
+  const [title, setTitle] = useState(initialData?.title ?? "");
+  const [description, setDescription] = useState(
+    initialData?.description ?? "",
   );
 
-  const hasUnsavedChanges =
-    title.trim().length > 0 || days.length > 0;
+  const [activities, setActivities] = useState<ActivityFormItem[]>(
+    initialData
+      ? mapInitialActivities(initialData)
+      : [createActivity()],
+  );
 
-  function updateDayTitle(dayId: string, value: string) {
-    setDays((previous) =>
-      previous.map((day) =>
-        day.id === dayId ? { ...day, title: value } : day,
-      ),
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+
+  useEffect(() => {
+    if (!initialData) return;
+
+    setTitle(initialData.title);
+    setDescription(initialData.description ?? "");
+
+    setActivities(
+      initialData.activities.length > 0
+        ? mapInitialActivities(initialData)
+        : [createActivity()],
     );
-  }
+
+    setHasUnsavedChanges(false);
+  }, [initialData]);
+
+  useEffect(() => {
+    return () => {
+      cancelScroll();
+    };
+  }, [cancelScroll]);
 
   function updateActivity(
-    dayId: string,
-    activityId: string,
+    id: string,
+    field: keyof Omit<ActivityFormItem, "id">,
     value: string,
   ) {
-    setDays((previous) =>
-      previous.map((day) => {
-        if (day.id !== dayId) return day;
-
-        return {
-          ...day,
-          activities: day.activities.map((activity) =>
-            activity.id === activityId
-              ? { ...activity, title: value }
-              : activity,
-          ),
-        };
-      }),
+    setActivities((previous) =>
+      previous.map((activity) =>
+        activity.id === id
+          ? { ...activity, [field]: value }
+          : activity,
+      ),
     );
+
+    setHasUnsavedChanges(true);
   }
 
-  function addActivity(dayId: string) {
-  const targetDay = days.find((day) => day.id === dayId);
-  if (!targetDay) return;
+  function handleActivityChange(
+    index: number,
+    field: keyof ItineraryActivityInput,
+    value: string,
+  ) {
+    const activity = activities[index];
 
-  const newActivity = {
-    id: createId(),
-    title: "",
-    order: targetDay.activities.length + 1,
-  };
+    if (!activity) return;
 
-  scrollTo("activity", newActivity.id);
-
-  setDays((previous) =>
-    previous.map((day) =>
-      day.id === dayId
-        ? {
-            ...day,
-            activities: [...day.activities, newActivity],
-          }
-        : day
-    )
-  );
-}
-
-  function removeActivity(dayId: string, activityId: string) {
-    setDays((previous) =>
-      previous.map((day) => {
-        if (day.id !== dayId) return day;
-
-        const activities = day.activities
-          .filter((activity) => activity.id !== activityId)
-          .map((activity, index) => ({
-            ...activity,
-            order: index + 1,
-          }));
-
-        return { ...day, activities };
-      }),
-    );
+    updateActivity(activity.id, field, value);
   }
 
- function addDay() {
-  const newDay = createDay(days.length + 1);
+  function addActivity() {
+    const newActivity = createActivity();
 
-  scrollTo("day", newDay.id);
+    setActivities((previous) => [
+      ...previous,
+      newActivity,
+    ]);
 
-  setDays((previous) => [...previous, newDay]);
-}
+    setHasUnsavedChanges(true);
 
-  function removeDay(dayId: string) {
-    setDays((previous) =>
-      previous
-        .filter((day) => day.id !== dayId)
-        .map((day, index) => ({
-          ...day,
-          dayNumber: index + 1,
-        })),
-    );
+    scrollTo("activity", newActivity.id);
   }
 
-  // Build API payload WITHOUT frontend IDs
-  function createPayload(): CreateItineraryPayload {
-    return {
-      title: title.trim(),
+  function removeActivity(index: number) {
+    setActivities((previous) => {
+      if (previous.length <= 1) return previous;
 
-      days: days.map((day, dayIndex) => ({
-        dayNumber: dayIndex + 1,
-        title: day.title.trim(),
+      return previous.filter(
+        (_, activityIndex) => activityIndex !== index,
+      );
+    });
 
-        activities: day.activities
-          .filter((activity) => activity.title.trim())
-          .map((activity, activityIndex) => ({
-            title: activity.title.trim(),
-            order: activityIndex + 1,
-          })),
-      })),
-    };
+    setHasUnsavedChanges(true);
   }
 
   function handleSave() {
@@ -174,136 +162,222 @@ export function ItineraryForm({
       return;
     }
 
-    if (days.length === 0) {
-      alert("Please add at least one day.");
+    if (activities.length === 0) {
+      alert("Please add at least one activity.");
       return;
     }
 
-    for (const [index, day] of days.entries()) {
-      if (!day.title.trim()) {
-        alert(`Please enter a title for Day ${index + 1}.`);
-        return;
-      }
+    const invalidActivityIndex = activities.findIndex(
+      (activity) => !activity.title.trim(),
+    );
 
-      if (!day.activities.some((activity) => activity.title.trim())) {
-        alert(`Please add at least one activity to Day ${index + 1}.`);
+    if (invalidActivityIndex !== -1) {
+      alert(
+        `Please enter a title for Activity ${invalidActivityIndex + 1}.`,
+      );
+      return;
+    }
+
+    for (const [index, activity] of activities.entries()) {
+      if (
+        activity.startTime &&
+        activity.endTime &&
+        activity.endTime <= activity.startTime
+      ) {
+        alert(
+          `End time must be after start time for Activity ${index + 1}.`,
+        );
         return;
       }
     }
 
-    onSave(createPayload());
+    const payload: CreateItineraryPayload = {
+      title: title.trim(),
+      description: description.trim() || undefined,
+      activities: activities.map(
+        (activity): ItineraryActivityPayload => ({
+          title: activity.title.trim(),
+          description: activity.description.trim() || undefined,
+          startTime: activity.startTime || undefined,
+          endTime: activity.endTime || undefined,
+        }),
+      ),
+    };
+
+    onSave(payload);
+  }
+
+  function handleCancel() {
+    cancelScroll();
+    router.push("/masters/itinerary");
   }
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <p className="text-sm text-[#718096]">
-            <span
-              className="cursor-pointer hover:text-[#0879bd]"
-              onClick={() => router.push("/masters/itinerary")}
-            >
-              Masters
-            </span>
-            {" › Itinerary › Add"}
-          </p>
-
-          <h1 className="text-[30px] font-bold leading-tight text-[#10243a]">
-            Add itinerary
-          </h1>
-        </div>
-
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={() => router.push("/masters/itinerary")}
-            className="rounded-xl border border-[#d3dfeb] bg-white px-5 py-3 text-sm font-medium text-[#263746] hover:bg-slate-50 disabled:opacity-60"
+      {/* Page Header */}
+      <div>
+        <p className="text-sm text-[#718096]">
+          <span
+            className="cursor-pointer hover:text-[#0879bd]"
+            onClick={handleCancel}
           >
-            Cancel
-          </button>
+            Masters
+          </span>
+          {" › Itinerary › "}
+          {mode === "edit" ? "Edit" : "Add"}
+        </p>
 
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={handleSave}
-            className="rounded-xl bg-[#ff851b] px-5 py-3 text-sm font-semibold text-[#111827] transition hover:bg-[#f4770b] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isSaving ? "Saving..." : "Save itinerary"}
-          </button>
-        </div>
+        <h1 className="mt-1 text-2xl font-bold text-[#10243a] sm:text-[30px]">
+          {mode === "edit"
+            ? "Edit itinerary"
+            : "Add itinerary"}
+        </h1>
+
+        <p className="mt-1 text-sm text-[#718096]">
+          Create a reusable single-day itinerary with its activities.
+        </p>
       </div>
 
-      {/* Main layout */}
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_342px]">
-        {/* Left column */}
-        <div className="min-w-0 space-y-3">
-          {/* Itinerary title */}
-          <section className="rounded-[20px] bg-white p-4 shadow-sm sm:p-5">
-            <label
-              htmlFor="itinerary-title"
-              className="mb-1 block text-sm text-[#718096]"
-            >
-              Itinerary title <span className="text-red-500">*</span>
-            </label>
+      {/* Main two-column layout */}
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* LEFT SIDE - Form */}
+        <div className="min-w-0 space-y-5">
+          {/* Basic Information */}
+          <section className="space-y-4 rounded-[20px] bg-white p-4 shadow-sm sm:p-5">
+            <div>
+              <h2 className="font-semibold text-[#10243a]">
+                Basic information
+              </h2>
 
-            <input
-              id="itinerary-title"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="Enter itinerary title"
-              className="h-12 w-full rounded-xl border border-[#d3dfeb] bg-[#f8fafc] px-3.5 font-semibold text-[#172b42] outline-none transition focus:border-[#168dcc] focus:ring-2 focus:ring-blue-100"
-            />
-          </section>
-
-          {/* Day cards */}
-          <div className="space-y-3">
-            {days.map((day) => (
-              <ItineraryDayCard
-                key={day.id}
-                day={day}
-                onTitleChange={updateDayTitle}
-                onActivityChange={updateActivity}
-                onAddActivity={addActivity}
-                onRemoveActivity={removeActivity}
-                onRemoveDay={removeDay}
-              />
-            ))}
-          </div>
-
-          {/* Empty state */}
-          {days.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-[#d3dfeb] bg-white px-5 py-10 text-center">
-              <p className="text-base font-semibold text-[#263746]">
-                No days added yet
-              </p>
-
-              <p className="mt-1 text-sm text-[#718096]">
-                Start building your itinerary by adding your first day.
+              <p className="mt-1 text-xs text-[#718096]">
+                Enter the name and description of this day plan.
               </p>
             </div>
-          )}
 
-          {/* Add day */}
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={addDay}
-            className="w-full rounded-2xl border-2 border-dashed border-[#83bce3] bg-[#f5faff] px-4 py-5 text-base font-bold text-[#0879bd] transition hover:bg-[#eaf5ff] disabled:opacity-60"
-          >
-            + Add day
-          </button>
+            <div>
+              <label
+                htmlFor="itinerary-title"
+                className="mb-1.5 block text-sm font-medium text-[#263746]"
+              >
+                Itinerary title <span className="text-red-500">*</span>
+              </label>
+
+              <input
+                id="itinerary-title"
+                value={title}
+                onChange={(event) => {
+                  setTitle(event.target.value);
+                  setHasUnsavedChanges(true);
+                }}
+                maxLength={200}
+                placeholder="e.g. Phuket City Tour"
+                className="h-12 w-full rounded-xl border border-[#d3dfeb] bg-[#f8fafc] px-3.5 font-medium text-[#172b42] outline-none transition focus:border-[#168dcc] focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="itinerary-description"
+                className="mb-1.5 block text-sm font-medium text-[#263746]"
+              >
+                Description
+              </label>
+
+              <textarea
+                id="itinerary-description"
+                value={description}
+                onChange={(event) => {
+                  setDescription(event.target.value);
+                  setHasUnsavedChanges(true);
+                }}
+                rows={3}
+                placeholder="Describe this day itinerary..."
+                className="w-full resize-y rounded-xl border border-[#d3dfeb] bg-[#f8fafc] px-3.5 py-3 text-sm text-[#172b42] outline-none transition focus:border-[#168dcc] focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+          </section>
+
+          {/* Activities */}
+          <ItineraryActivityFields
+            activities={activities}
+            onActivityChange={handleActivityChange}
+            onAddActivity={addActivity}
+            onRemoveActivity={removeActivity}
+          />
         </div>
 
-        {/* Right column */}
-        <aside className="space-y-4 xl:sticky xl:top-5">
+        {/* RIGHT SIDE - Sticky sidebar */}
+        <aside className="hidden lg:sticky lg:top-5 lg:flex lg:flex-col lg:gap-4">
+          {/* Summary */}
           <ItinerarySummary
-            totalDays={days.length}
-            totalActivities={totalActivities}
+            totalActivities={activities.length}
             hasUnsavedChanges={hasUnsavedChanges}
           />
+
+          {/* Actions at the top */}
+          <div className="rounded-[20px] border border-[#e2eaf1] bg-white p-3 shadow-sm">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={isSaving}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#0879BD] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#055282] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Save size={14} />
+                {isSaving
+                  ? "Saving..."
+                  : mode === "edit"
+                    ? "Update"
+                    : "Add Itinerary"}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCancel}
+                disabled={isSaving}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#d3dfeb] bg-white px-5 py-3 text-xs font-semibold text-[#263746] transition hover:bg-slate-50 disabled:opacity-60"
+              >
+                <ArrowLeft size={14} />
+                Cancel
+              </button>
+            </div>
+          </div>
         </aside>
+
+        {/* Mobile actions */}
+        <div className="flex flex-col gap-4 lg:hidden">
+          <ItinerarySummary
+            totalActivities={activities.length}
+            hasUnsavedChanges={hasUnsavedChanges}
+          />
+
+          <div className="flex flex-col gap-3 rounded-[20px] border border-[#e2eaf1] bg-white p-4 shadow-sm">
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={isSaving}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff851b] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              <Save size={17} />
+
+              {isSaving
+                ? "Saving..."
+                : mode === "edit"
+                  ? "Update itinerary"
+                  : "Add itinerary"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCancel}
+              disabled={isSaving}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#d3dfeb] bg-white px-5 py-3 text-sm font-medium text-[#263746] disabled:opacity-60"
+            >
+              <ArrowLeft size={17} />
+              Cancel
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
