@@ -5,52 +5,29 @@ export type PackagePriceLabel =
   | "PER_FAMILY"
   | "PER_GROUP";
 
-export type PackageServiceType =
-  | "COMPLETE_PACKAGE"
-  | "LAND_ONLY";
-
+export type PackageServiceType = "COMPLETE_PACKAGE" | "LAND_ONLY";
 export type PackageStatus = "ACTIVE" | "INACTIVE";
-
-export interface PackageRoute {
-  startPoint: string;
-  endPoint: string;
-  totalDay: number;
-  totalNight: number;
-}
 
 export interface PackageDestination {
   id?: string;
-  destinationName: string;
-  nights: number;
+  placeId: string;
+  placeName?: string;
+  checkInDate: string;
+  checkOutDate: string;
+  nights?: number;
   displayOrder: number;
+  hotelId?: string | null;
+  hotel?: {
+    id: string;
+    hotelName: string;
+  } | null;
 }
 
-export interface CreatePackagePayload {
-  title: string;
-  description?: string;
-  priceLabel: PackagePriceLabel;
-  price: number;
-  serviceType: PackageServiceType;
-  routeDetails: PackageRoute[];
-  status: PackageStatus;
-  destinations: PackageDestination[];
-}
-
-export type UpdatePackagePayload = Partial<CreatePackagePayload>;
-
-export interface PackageListItem {
-  id: string;
-  title: string;
-  description?: string | null;
-  priceLabel: PackagePriceLabel;
-  price: number;
-  serviceType: PackageServiceType;
-  routeDetails: PackageRoute[];
-  totalDays: number;
-  totalNights: number;
-  status: PackageStatus;
-  createdAt: string;
-  updatedAt: string;
+export interface PackagePassengerRoom {
+  id?: string;
+  roomNumber: number;
+  adults: number;
+  children: number;
 }
 
 export interface PackageDay {
@@ -72,7 +49,7 @@ export interface PackageDay {
 }
 
 export interface PackageTransfer {
-  id: string;
+  id?: string;
   dayNumber: number;
   vehicleTypeId: string;
   pickupLocation: string;
@@ -81,8 +58,40 @@ export interface PackageTransfer {
   displayOrder: number;
 }
 
+export interface CreatePackagePayload {
+  title: string;
+  description?: string;
+  countryId: string;
+  travelDate: string;
+  priceLabel: PackagePriceLabel;
+  price: number;
+  serviceType: PackageServiceType;
+  status: PackageStatus;
+  destinations: PackageDestination[];
+  passengerRooms: PackagePassengerRoom[];
+}
+
+export type UpdatePackagePayload = Partial<CreatePackagePayload>;
+
+export interface PackageListItem {
+  id: string;
+  title: string;
+  description?: string | null;
+  countryId: string;
+  travelDate: string;
+  priceLabel: PackagePriceLabel;
+  price: number;
+  serviceType: PackageServiceType;
+  totalDays: number;
+  totalNights: number;
+  status: PackageStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface PackageDetails extends PackageListItem {
   destinations: PackageDestination[];
+  passengerRooms: PackagePassengerRoom[];
   days: PackageDay[];
   transfers: PackageTransfer[];
 }
@@ -115,4 +124,72 @@ export interface PackageQueryParams {
 export interface UpdatePackageStatusPayload {
   id: string;
   status: PackageStatus;
+}
+
+export interface AssignPackageDaysPayload {
+  days: {
+    dayNumber: number;
+    itineraryId: string;
+  }[];
+}
+
+export interface ReplacePackageTransfersPayload {
+  transfers: PackageTransfer[];
+}
+
+// Master data types used by the package builder
+
+export interface Country {
+  id: string;
+  name: string;
+  countryCode: string;
+  isActive: boolean;
+}
+
+export interface Place {
+  id: string;
+  countryId: string;
+  name: string;
+  type?: string | null;
+  isActive: boolean;
+}
+
+export interface Hotel {
+  id: string;
+  hotelName: string;
+  placeId: string;
+  placeName?: string;
+  isActive: boolean;
+}
+
+export interface Itinerary {
+  id: string;
+  title: string;
+  description?: string | null;
+  isActive: boolean;
+}
+
+export interface ItineraryTemplate {
+  id: string;
+  title: string;
+  description?: string | null;
+  isActive: boolean;
+}
+
+export interface VehicleType {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+
+export interface MasterListResponse<T> {
+  success: boolean;
+  message: string;
+  data: T[];
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 }

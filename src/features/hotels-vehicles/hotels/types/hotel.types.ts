@@ -41,6 +41,7 @@ export interface UpdateHotelStatusPayload {
 
 export interface GetHotelsParams {
   search?: string;
+  placeId?: string;
   isActive?: boolean;
   page?: number;
   limit?: number;

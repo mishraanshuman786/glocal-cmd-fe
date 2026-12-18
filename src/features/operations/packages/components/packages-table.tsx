@@ -70,27 +70,22 @@ export function PackageTable({
       ),
     },
     {
-      key: "route",
-      header: "Route",
-      className: "min-w-[180px]",
-      render: (item) => (
-        <div className="space-y-1">
-          {item.routeDetails?.length ? (
-            item.routeDetails.map((route, index) => (
-              <p key={index} className="text-sm text-[#475569]">
-                {route.startPoint}{" "}
-                <span className="text-[#0879bd]">→</span>{" "}
-                {route.endPoint}
-              </p>
-            ))
-          ) : (
-            <span className="text-xs text-slate-400">
-              Not specified
-            </span>
-          )}
-        </div>
-      ),
-    },
+  key: "travelDate",
+  header: "Travel Date",
+  className: "whitespace-nowrap",
+  render: (item) => (
+    <p className="text-sm font-medium text-[#475569]">
+      {new Date(`${item.travelDate}T00:00:00`).toLocaleDateString(
+        "en-IN",
+        {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        },
+      )}
+    </p>
+  ),
+},
     {
       key: "duration",
       header: "Duration",

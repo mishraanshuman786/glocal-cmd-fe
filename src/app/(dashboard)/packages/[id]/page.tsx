@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
@@ -10,6 +9,8 @@ import {
   Pencil,
   IndianRupee,
   Package as PackageIcon,
+  HotelIcon,
+  Users,
 } from "lucide-react";
 
 import { usePackage } from "@/features/operations/packages/hooks/use-packages";
@@ -45,9 +46,7 @@ export default function PackageDetailsPage() {
   if (isError || !item) {
     return (
       <div className="rounded-2xl border border-[#e8edf2] bg-white p-10 text-center">
-        <p className="font-semibold text-[#263746]">
-          Package not found
-        </p>
+        <p className="font-semibold text-[#263746]">Package not found</p>
 
         <button
           type="button"
@@ -74,9 +73,7 @@ export default function PackageDetailsPage() {
             Back to Packages
           </button>
 
-          <h1 className="text-2xl font-bold text-[#10243a]">
-            {item.title}
-          </h1>
+          <h1 className="text-2xl font-bold text-[#10243a]">{item.title}</h1>
 
           <p className="mt-1 text-sm text-[#718096]">
             Package details and configuration.
@@ -97,9 +94,7 @@ export default function PackageDetailsPage() {
       <section className="rounded-2xl border border-[#e8edf2] bg-white p-5">
         <div className="flex items-center gap-2">
           <PackageIcon size={19} className="text-[#0879bd]" />
-          <h2 className="font-bold text-[#263746]">
-            Package Overview
-          </h2>
+          <h2 className="font-bold text-[#263746]">Package Overview</h2>
         </div>
 
         {item.description && (
@@ -153,50 +148,11 @@ export default function PackageDetailsPage() {
         </div>
       </section>
 
-      {/* Routes */}
+      {/* Destinations and Hotels */}
       <section className="rounded-2xl border border-[#e8edf2] bg-white p-5">
         <h2 className="flex items-center gap-2 font-bold text-[#263746]">
           <MapPin size={18} className="text-[#0879bd]" />
-          Routes
-        </h2>
-
-        <div className="mt-4 space-y-3">
-          {item.routeDetails?.length ? (
-            item.routeDetails.map((route, index) => (
-              <div
-                key={index}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-4"
-              >
-                <div>
-                  <p className="font-semibold text-[#263746]">
-                    {route.startPoint}{" "}
-                    <span className="text-[#0879bd]">→</span>{" "}
-                    {route.endPoint}
-                  </p>
-                  <p className="mt-1 flex items-center gap-1 text-xs text-[#718096]">
-                    <Clock size={13} />
-                    {route.totalDay} Days / {route.totalNight} Nights
-                  </p>
-                </div>
-
-                <span className="text-xs font-medium text-[#0879bd]">
-                  Route {index + 1}
-                </span>
-              </div>
-            ))
-          ) : (
-            <p className="text-sm text-[#94a3b8]">
-              No routes added.
-            </p>
-          )}
-        </div>
-      </section>
-
-      {/* Destinations */}
-      <section className="rounded-2xl border border-[#e8edf2] bg-white p-5">
-        <h2 className="flex items-center gap-2 font-bold text-[#263746]">
-          <MapPin size={18} className="text-[#0879bd]" />
-          Destinations
+          Destinations & Hotels
         </h2>
 
         <div className="mt-4 space-y-3">
@@ -204,25 +160,74 @@ export default function PackageDetailsPage() {
             item.destinations.map((destination, index) => (
               <div
                 key={destination.id ?? index}
-                className="flex items-center justify-between rounded-xl bg-slate-50 p-4"
+                className="rounded-xl border border-[#edf1f5] bg-slate-50 p-4"
               >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-[#0879bd]">
-                    {index + 1}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-[#0879bd]">
+                      {index + 1}
+                    </span>
+
+                    <div>
+                      <p className="font-semibold text-[#263746]">
+                        {destination.placeName ??
+                          destination.hotel?.hotelName ??
+                          "Destination"}
+                      </p>
+
+                      <p className="mt-1 text-xs text-[#718096]">
+                        {destination.checkInDate?.slice(0, 10)} to{" "}
+                        {destination.checkOutDate?.slice(0, 10)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="text-sm font-semibold text-[#0879bd]">
+                    {destination.nights ?? 0} Nights
                   </span>
-                  <p className="font-medium text-[#263746]">
-                    {destination.destinationName}
-                  </p>
                 </div>
 
-                <span className="text-sm text-[#718096]">
-                  {destination.nights} Nights
-                </span>
+                <div className="mt-4 flex items-center gap-2 border-t border-[#e5ebf1] pt-3">
+                  <HotelIcon size={16} className="text-[#0879bd]" />
+
+                  <div>
+                    <p className="text-xs text-[#94a3b8]">Assigned Hotel</p>
+                    <p className="text-sm font-medium text-[#475569]">
+                      {destination.hotel?.hotelName ?? "No hotel assigned"}
+                    </p>
+                  </div>
+                </div>
               </div>
             ))
           ) : (
+            <p className="text-sm text-[#94a3b8]">No destinations added.</p>
+          )}
+        </div>
+      </section>
+
+      {/* Passenger Rooms */}
+      <section className="rounded-2xl border border-[#e8edf2] bg-white p-5">
+        <h2 className="flex items-center gap-2 font-bold text-[#263746]">
+          <Users size={18} className="text-[#0879bd]" />
+          Passenger Rooms
+        </h2>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {item.passengerRooms?.map((room, index) => (
+            <div key={room.id ?? index} className="rounded-xl bg-slate-50 p-4">
+              <p className="font-semibold text-[#263746]">
+                Room {room.roomNumber}
+              </p>
+
+              <p className="mt-2 text-sm text-[#718096]">
+                {room.adults} Adults · {room.children} Children
+              </p>
+            </div>
+          ))}
+
+          {!item.passengerRooms?.length && (
             <p className="text-sm text-[#94a3b8]">
-              No destinations added.
+              No passenger rooms configured.
             </p>
           )}
         </div>
@@ -230,9 +235,7 @@ export default function PackageDetailsPage() {
 
       {/* Assigned itineraries */}
       <section className="rounded-2xl border border-[#e8edf2] bg-white p-5">
-        <h2 className="font-bold text-[#263746]">
-          Day-wise Itineraries
-        </h2>
+        <h2 className="font-bold text-[#263746]">Day-wise Itineraries</h2>
 
         <div className="mt-4 space-y-3">
           {item.days?.length ? (
@@ -282,17 +285,12 @@ export default function PackageDetailsPage() {
 
       {/* Transfers */}
       <section className="rounded-2xl border border-[#e8edf2] bg-white p-5">
-        <h2 className="font-bold text-[#263746]">
-          Package Transfers
-        </h2>
+        <h2 className="font-bold text-[#263746]">Package Transfers</h2>
 
         <div className="mt-4 space-y-3">
           {item.transfers?.length ? (
             item.transfers.map((transfer) => (
-              <div
-                key={transfer.id}
-                className="rounded-xl bg-slate-50 p-4"
-              >
+              <div key={transfer.id} className="rounded-xl bg-slate-50 p-4">
                 <p className="font-semibold text-[#263746]">
                   Day {transfer.dayNumber}
                 </p>
@@ -311,9 +309,7 @@ export default function PackageDetailsPage() {
               </div>
             ))
           ) : (
-            <p className="text-sm text-[#94a3b8]">
-              No transfers assigned yet.
-            </p>
+            <p className="text-sm text-[#94a3b8]">No transfers assigned yet.</p>
           )}
         </div>
       </section>
